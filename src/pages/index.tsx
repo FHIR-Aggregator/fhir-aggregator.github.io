@@ -22,6 +22,7 @@ export default function Home() {
   }, [initialTab]);
 
   const handleTabChange = (value: string | null) => {
+    if (!value) return;
     setActiveTab(value);
     router.push(`/#${value}`, undefined, { shallow: true });
   };
