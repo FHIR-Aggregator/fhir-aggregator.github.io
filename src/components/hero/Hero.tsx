@@ -54,8 +54,8 @@ const Hero = () => {
               The NCPI FHIR-Aggregator simplifies the use and integration of large-scale, multimodal data into a standard graph-based schema. It leverages Google’s Cloud Healthcare API to host and serve the data, allowing for effortless submission and querying of FHIR-transformed information. This unified framework creates a universal language that not only streamlines patient information exchange but also makes it effortless to navigate and analyze diverse data points - further enhancing both healthcare data exchange and research innovation.
             </Text>
           </div>
-          <Text mt="md" size="sm" color="dimmed" italic>
-            Data ETL Timestamp: April 2025
+          <Text mt="md" size="sm" c="dimmed">
+            Data loaded August 2025 · 6.8 million FHIR resources
           </Text>
           <List
             mt={30}
@@ -63,6 +63,7 @@ const Hero = () => {
             size="sm"
             icon={completed()}
           >
+            <List.Item><b>Genomic Data Commons (GDC)</b></List.Item>
             <List.Item><b>Cancer Data Aggregator (CDA)</b></List.Item>
             <List.Item><b>Human Tumor Atlas Network (HTAN)</b></List.Item>
             <List.Item><b>Cellosaurus</b></List.Item>

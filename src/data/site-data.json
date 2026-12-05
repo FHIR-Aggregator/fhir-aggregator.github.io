@@ -1,0 +1,369 @@
+{
+ "generated": "2026-12-04",
+ "method": "exact: one per resource id in the release files, excluding resources not present in the store",
+ "excluded": 9,
+ "total": 6799056,
+ "byType": {
+  "Observation": 1972238,
+  "Specimen": 1393466,
+  "DocumentReference": 1333134,
+  "ServiceRequest": 1283342,
+  "ResearchSubject": 236584,
+  "Patient": 212420,
+  "Condition": 161283,
+  "MedicationAdministration": 102988,
+  "ImagingStudy": 56766,
+  "BodyStructure": 43798,
+  "Group": 759,
+  "Organization": 730,
+  "Practitioner": 730,
+  "ResearchStudy": 555,
+  "Medication": 263
+ },
+ "bySource": {
+  "GDC": {
+   "DocumentReference": 1121816,
+   "ServiceRequest": 1072139,
+   "Observation": 932215,
+   "Specimen": 593840,
+   "MedicationAdministration": 64139,
+   "ImagingStudy": 56766,
+   "Patient": 44736,
+   "ResearchSubject": 44736,
+   "BodyStructure": 43798,
+   "Condition": 43798,
+   "Group": 759,
+   "Organization": 730,
+   "Practitioner": 730,
+   "Medication": 263,
+   "ResearchStudy": 108
+  },
+  "CDA": {
+   "Observation": 824375,
+   "Specimen": 742505,
+   "ResearchSubject": 184888,
+   "Patient": 159047,
+   "Condition": 114804,
+   "MedicationAdministration": 38267,
+   "ResearchStudy": 430
+  },
+  "HTAN": {
+   "Observation": 214841,
+   "DocumentReference": 196158,
+   "ServiceRequest": 196138,
+   "Specimen": 7532,
+   "Patient": 2080,
+   "ResearchSubject": 2080,
+   "Condition": 2013,
+   "MedicationAdministration": 582,
+   "ResearchStudy": 13
+  },
+  "GTEx": {
+   "Specimen": 43559,
+   "Patient": 980,
+   "ResearchSubject": 980,
+   "DocumentReference": 49,
+   "ResearchStudy": 1,
+   "ServiceRequest": 1
+  },
+  "ICGC": {
+   "DocumentReference": 15063,
+   "ServiceRequest": 15063,
+   "Specimen": 813,
+   "Observation": 400,
+   "Patient": 400,
+   "ResearchSubject": 400,
+   "Condition": 399,
+   "ResearchStudy": 1
+  },
+  "1000 Genomes": {
+   "Patient": 3500,
+   "ResearchSubject": 3500,
+   "Specimen": 3500,
+   "DocumentReference": 48,
+   "ResearchStudy": 1,
+   "ServiceRequest": 1
+  },
+  "Cellosaurus": {
+   "Specimen": 1717,
+   "Patient": 1677,
+   "Condition": 269,
+   "ResearchStudy": 1
+  },
+  "Aggregator vocabulary": {
+   "Observation": 407
+  }
+ },
+ "links": [
+  {
+   "source": "Observation",
+   "element": "part-of-study",
+   "target": "ResearchStudy",
+   "resources": 1972238
+  },
+  {
+   "source": "Observation",
+   "element": "subject",
+   "target": "Patient",
+   "resources": 1775673
+  },
+  {
+   "source": "Observation",
+   "element": "specimen",
+   "target": "Specimen",
+   "resources": 1400503
+  },
+  {
+   "source": "Specimen",
+   "element": "part-of-study",
+   "target": "ResearchStudy",
+   "resources": 1393466
+  },
+  {
+   "source": "Specimen",
+   "element": "subject",
+   "target": "Patient",
+   "resources": 1393395
+  },
+  {
+   "source": "Observation",
+   "element": "focus",
+   "target": "Specimen",
+   "resources": 1343805
+  },
+  {
+   "source": "DocumentReference",
+   "element": "part-of-study",
+   "target": "ResearchStudy",
+   "resources": 1333134
+  },
+  {
+   "source": "DocumentReference",
+   "element": "subject",
+   "target": "Patient",
+   "resources": 1332375
+  },
+  {
+   "source": "DocumentReference",
+   "element": "context",
+   "target": "ServiceRequest",
+   "resources": 1283437
+  },
+  {
+   "source": "DocumentReference",
+   "element": "context",
+   "target": "Specimen",
+   "resources": 1283437
+  },
+  {
+   "source": "ServiceRequest",
+   "element": "part-of-study",
+   "target": "ResearchStudy",
+   "resources": 1283342
+  },
+  {
+   "source": "ServiceRequest",
+   "element": "specimen",
+   "target": "Specimen",
+   "resources": 1283342
+  },
+  {
+   "source": "ServiceRequest",
+   "element": "subject",
+   "target": "Patient",
+   "resources": 1283342
+  },
+  {
+   "source": "Specimen",
+   "element": "parent",
+   "target": "Specimen",
+   "resources": 1074940
+  },
+  {
+   "source": "Observation",
+   "element": "focus",
+   "target": "DocumentReference",
+   "resources": 320625
+  },
+  {
+   "source": "Specimen",
+   "element": "collection",
+   "target": "Practitioner",
+   "resources": 315083
+  },
+  {
+   "source": "ResearchSubject",
+   "element": "study",
+   "target": "ResearchStudy",
+   "resources": 236584
+  },
+  {
+   "source": "ResearchSubject",
+   "element": "individual",
+   "target": "Patient",
+   "resources": 236584
+  },
+  {
+   "source": "ResearchSubject",
+   "element": "part-of-study",
+   "target": "ResearchStudy",
+   "resources": 236584
+  },
+  {
+   "source": "Patient",
+   "element": "part-of-study",
+   "target": "ResearchStudy",
+   "resources": 212420
+  },
+  {
+   "source": "Condition",
+   "element": "part-of-study",
+   "target": "ResearchStudy",
+   "resources": 161283
+  },
+  {
+   "source": "Condition",
+   "element": "subject",
+   "target": "Patient",
+   "resources": 161283
+  },
+  {
+   "source": "Observation",
+   "element": "focus",
+   "target": "Condition",
+   "resources": 156216
+  },
+  {
+   "source": "MedicationAdministration",
+   "element": "part-of-study",
+   "target": "ResearchStudy",
+   "resources": 102988
+  },
+  {
+   "source": "MedicationAdministration",
+   "element": "subject",
+   "target": "Patient",
+   "resources": 102988
+  },
+  {
+   "source": "Observation",
+   "element": "focus",
+   "target": "Patient",
+   "resources": 93905
+  },
+  {
+   "source": "Condition",
+   "element": "stage",
+   "target": "Observation",
+   "resources": 62941
+  },
+  {
+   "source": "ImagingStudy",
+   "element": "series",
+   "target": "Specimen",
+   "resources": 56766
+  },
+  {
+   "source": "ImagingStudy",
+   "element": "part-of-study",
+   "target": "ResearchStudy",
+   "resources": 56766
+  },
+  {
+   "source": "ImagingStudy",
+   "element": "subject",
+   "target": "Patient",
+   "resources": 56766
+  },
+  {
+   "source": "Observation",
+   "element": "focus",
+   "target": "ImagingStudy",
+   "resources": 56698
+  },
+  {
+   "source": "BodyStructure",
+   "element": "patient",
+   "target": "Patient",
+   "resources": 43798
+  },
+  {
+   "source": "BodyStructure",
+   "element": "part-of-study",
+   "target": "ResearchStudy",
+   "resources": 43798
+  },
+  {
+   "source": "Observation",
+   "element": "hasMember",
+   "target": "Observation",
+   "resources": 10528
+  },
+  {
+   "source": "DocumentReference",
+   "element": "subject",
+   "target": "Group",
+   "resources": 759
+  },
+  {
+   "source": "Group",
+   "element": "part-of-study",
+   "target": "ResearchStudy",
+   "resources": 759
+  },
+  {
+   "source": "Group",
+   "element": "member",
+   "target": "Patient",
+   "resources": 759
+  },
+  {
+   "source": "Organization",
+   "element": "part-of-study",
+   "target": "ResearchStudy",
+   "resources": 730
+  },
+  {
+   "source": "Practitioner",
+   "element": "part-of-study",
+   "target": "ResearchStudy",
+   "resources": 730
+  },
+  {
+   "source": "Practitioner",
+   "element": "qualification",
+   "target": "Organization",
+   "resources": 730
+  },
+  {
+   "source": "Observation",
+   "element": "focus",
+   "target": "MedicationAdministration",
+   "resources": 582
+  },
+  {
+   "source": "ResearchStudy",
+   "element": "part-of-study",
+   "target": "ResearchStudy",
+   "resources": 555
+  },
+  {
+   "source": "ResearchStudy",
+   "element": "partOf",
+   "target": "ResearchStudy",
+   "resources": 517
+  },
+  {
+   "source": "Observation",
+   "element": "focus",
+   "target": "ResearchStudy",
+   "resources": 407
+  },
+  {
+   "source": "Medication",
+   "element": "part-of-study",
+   "target": "ResearchStudy",
+   "resources": 263
+  }
+ ]
+}

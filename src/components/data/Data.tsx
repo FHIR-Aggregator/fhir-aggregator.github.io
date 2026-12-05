@@ -1,366 +1,198 @@
-import { Container, Text, Title } from '@mantine/core';
-import React, { useEffect, useRef } from "react";
-import * as d3 from "d3";
-import { hierarchy } from "d3-hierarchy";
-import { arc as d3Arc } from "d3-shape";
-import classes from '@/pages/HeroBullets.module.css';
+import { Container, Group, Paper, SegmentedControl, SimpleGrid, Table, Text, Title } from '@mantine/core';
+import React, { useMemo, useState } from 'react';
+import siteData from '@/data/site-data.json';
 
-const D3Sunburst = () => {
-  const containerRef = useRef(null);
-  const svgRef = useRef(null);
-  const tooltipRef = useRef(null);
+type Counts = Record<string, number>;
+const BY_SOURCE = siteData.bySource as Record<string, Counts>;
+const BY_TYPE = siteData.byType as Counts;
 
-  const data = {
-    name: "Data Resources",
-    children: [
-      {
-        name: "HTAN",
-        size: "1.5 GB",
-        children: [
-          { name: "ResearchStudy", value: 13 },
-          { name: "ResearchSubject", value: 2080 },
-          { name: "Patient", value: 2080 },
-          { name: "Specimen", value: 7532 },
-          { name: "DocumentReference", value: 196158 },
-          { name: "Condition", value: 2013 },
-          { name: "MedicationAdministration", value: 582 },
-          { name: "Medication", value: 133 }
-        ]
-      },
-      {
-        name: "CDA2FHIR",
-        size: "1.3 GB",
-        children: [
-          { name: "ResearchStudy", value: 427 },
-          { name: "ResearchSubject", value: 160649 },
-          { name: "Patient", value: 142277 },
-          { name: "Specimen", value: 721837 },
-          { name: "DocumentReference", value: 36434 },
-          { name: "Condition", value: 95262 },
-          { name: "MedicationAdministration", value: 25300 },
-          { name: "Medication", value: 64 }
-        ]
-      },
-      {
-        name: "ICGC",
-        size: "16 MB",
-        children: [
-          { name: "ResearchStudy", value: 1 },
-          { name: "ResearchSubject", value: 400 },
-          { name: "Patient", value: 400 },
-          { name: "Condition", value: 400 },
-          { name: "Specimen", value: 813 },
-          { name: "DocumentReference", value: 15063 }
-        ]
-      },
-      {
-        name: "1KGenomes",
-        size: "8 MB",
-        children: [
-          { name: "ResearchStudy", value: 1 },
-          { name: "ResearchSubject", value: 3500 },
-          { name: "Patient", value: 3500 },
-          { name: "Specimen", value: 3500 },
-          { name: "DocumentReference", value: 48 }
-        ]
-      },
-      {
-        name: "GTEx",
-        size: "41 MB",
-        children: [
-          { name: "ResearchStudy", value: 1 },
-          { name: "ResearchSubject", value: 980 },
-          { name: "Patient", value: 980 },
-          { name: "Specimen", value: 43559 },
-          { name: "DocumentReference", value: 49 },
-        ]
-      },
-      {
-        name: "GDC",
-        size: "4.1 GB",
-        children: [
-          { name: "ResearchStudy", value: 108 },
-          { name: "ResearchSubject", value: 44736 },
-          { name: "Patient", value: 44736 },
-          { name: "Specimen", value: 593840 },
-          { name: "DocumentReference", value: 1121816 },
-          { name: "MedicationAdministration", value: 64139 },
-          { name: "Medication", value: 263 }
-        ]
-      },
-      {
-        name: "Cellosaurus",
-        size: "2.5 MB",
-        children: [
-          { name: "Patient", value: 1677 },
-          { name: "Specimen", value: 1717 },
-          { name: "Condition", value: 277 }
-        ]
-      }
-    ]
-  };
+// resource types in the order a reader meets them: study -> participant -> sample -> data
+const TYPE_ORDER = [
+  'ResearchStudy', 'ResearchSubject', 'Group', 'Patient', 'Condition', 'BodyStructure', 'Specimen',
+  'Observation', 'DocumentReference', 'ServiceRequest', 'ImagingStudy', 'MedicationAdministration', 'Medication',
+  'Practitioner', 'Organization',
+].filter((t) => BY_TYPE[t]);
+const SOURCES = Object.keys(BY_SOURCE);
+const sourceTotal = (s: string) => Object.values(BY_SOURCE[s]).reduce((a, b) => a + b, 0);
 
-  const colorScheme = {
-    ResearchStudy: "#8DD3C7",
-    ResearchSubject: "#FFFFB3",
-    Patient: "#BEBADA",
-    Specimen: "#3288bd",
-    DocumentReference: "#91b8aa",
-    Condition: "#FDB462",
-    MedicationAdministration: "#B3DE69",
-    Medication: "#FCCDE5"
-  };
+const fmt = (n: number) => n.toLocaleString('en-US');
+const compact = (n: number) =>
+  n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(n >= 1e4 ? 0 : 1)}k` : `${n}`;
 
-  const dataResourceColors = {
-    ICGC: "#af7ce2",
-    "1KGenomes": "#7ce2e2",
-    GDC: "#4E79A7",
-    CDA2FHIR: "#F28E2B",
-    HTAN: "#E15759",
-    Cellosaurus: "#e27c7c",
-    GTEx: "#a6cee3"
-  };
+// sequential blue (reference palette, light->dark); cells are binned by order of magnitude
+const SEQ = ['#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e'];
+const seqColor = (n: number) => SEQ[Math.min(SEQ.length - 1, Math.max(0, Math.floor(Math.log10(n))))];
+const seqInk = (n: number) => (Math.floor(Math.log10(n)) >= 3 ? '#ffffff' : '#191919');
+const BAR = '#257de0';
 
-  useEffect(() => {
-    const colorFor1K = dataResourceColors['1KGenomes'];
-    console.log(colorFor1K); 
-    const width = 400;
-    const height = 400;
-    const innerRadius = 55;
-    const innerThickness = 25;
-    const outerRadius = innerRadius + innerThickness * 2; // 55 + (25*2) = 105
-
-    const root = hierarchy(data);
-    const innerNodes = root.children;
-    const numInner = innerNodes.length;
-
-    innerNodes.forEach((node, i) => {
-      node.x0 = (i / numInner) * 2 * Math.PI;
-      node.x1 = ((i + 1) / numInner) * 2 * Math.PI;
-
-      if (node.children) {
-        const allocatedAngle = node.x1 - node.x0;
-        const totalValue = node.children.reduce((sum, child) => sum + child.data.value, 0);
-        let currentAngle = node.x0;
-        node.children.forEach(child => {
-          const fraction = child.data.value / totalValue;
-          const angleExtent = fraction * allocatedAngle;
-          child.x0 = currentAngle;
-          child.x1 = currentAngle + angleExtent;
-          currentAngle += angleExtent;
-        });
-      }
-    });
-
-    const arcInner = d3Arc()
-      .startAngle(d => d.x0)
-      .endAngle(d => d.x1)
-      .innerRadius(innerRadius)
-      .outerRadius(innerRadius + innerThickness);
-
-    const arcText = d3Arc()
-      .startAngle(d => d.x0)
-      .endAngle(d => d.x1)
-      .innerRadius(innerRadius + innerThickness / 2)
-      .outerRadius(innerRadius + innerThickness / 2);
-
-    const arcOuter = d3Arc()
-      .startAngle(d => d.x0)
-      .endAngle(d => d.x1)
-      .innerRadius(innerRadius + innerThickness)
-      .outerRadius(outerRadius);
-
-    const svg = d3
-      .select(svgRef.current)
-      .attr("viewBox", `0 0 ${width} ${height}`)
-      .style("font", "12px sans-serif");
-
-    const offsetX = -20;
-    const offsetY = 115;
-    const g = svg
-      .append("g")
-      .attr("transform", `translate(${width / 2 + offsetX}, ${height / 2 - offsetY})`);
-
-    g.selectAll("path.innerArc")
-      .data(innerNodes)
-      .join("path")
-      .attr("class", "innerArc")
-      .attr("fill", d => dataResourceColors[d.data.name])
-      .attr("d", arcInner)
-      .on("mouseover", (event, d) => {
-        d3.select(tooltipRef.current)
-          .style("opacity", 1)
-          .html(`<strong>${d.data.name}</strong><br>Size: ${d.data.size}`);
-      })
-      .on("mousemove", event => {
-        const [x, y] = d3.pointer(event, containerRef.current);
-        d3.select(tooltipRef.current)
-          .style("left", `${x + 15}px`)
-          .style("top", `${y + 15}px`);
-      })
-      .on("mouseout", () => {
-        d3.select(tooltipRef.current).style("opacity", 0);
-      });
-
-    g.selectAll("path.innerTextArc")
-      .data(innerNodes)
-      .join("path")
-      .attr("class", "innerTextArc")
-      .attr("id", (d, i) => `innerTextArc${i}`)
-      .attr("d", arcText)
-      .attr("fill", "none")
-      .attr("stroke", "none");
-
-    const innerText = g.selectAll("text.innerArcText")
-      .data(innerNodes)
-      .join("text")
-      .attr("class", "innerArcText");
-
-    innerText.append("textPath")
-      .attr("xlink:href", (d, i) => `#innerTextArc${i}`)
-      .attr("startOffset", "14%")
-      .style("text-anchor", "right")
-      .style("dominant-baseline", "middle")
-      .style("font-size", "6px")
-      .style("fill", "black")
-      .style("font-weight", "bold")
-      .text(d => d.data.name);
-
-    
-    const quadrantCenters = [-Math.PI/2, 0, Math.PI/2, Math.PI];
-    const threshold = Math.PI / 8; 
-    /*
-    innerNodes.forEach(node => {
-      const midAngle = (node.x0 + node.x1) / 2;
-      const adjustedMid = midAngle - Math.PI/2; 
-      const drawLine = quadrantCenters.some(center => Math.abs(adjustedMid - center) < threshold);
-      if (drawLine) {
-        const angle = node.x0 - Math.PI / 2;
-        const x1 = innerRadius * Math.cos(angle);
-        const y1 = innerRadius * Math.sin(angle);
-        const x2 = outerRadius * Math.cos(angle);
-        const y2 = outerRadius * Math.sin(angle);
-        g.append("line")
-          .attr("x1", x1)
-          .attr("y1", y1)
-          .attr("x2", x2)
-          .attr("y2", y2)
-          .attr("stroke", "white")
-          .attr("stroke-width", 4);
-      }
-    });
-    */
-    const outerNodes = [];
-    innerNodes.forEach(inner => {
-      if (inner.children) {
-        inner.children.forEach(child => outerNodes.push(child));
-      }
-    });
-
-    g.selectAll("path.outerArc")
-      .data(outerNodes)
-      .join("path")
-      .attr("class", "outerArc")
-      .attr("fill", d => colorScheme[d.data.name] || "#ddd")
-      .attr("d", arcOuter)
-      .on("mouseover", function (event, d) {
-        d3.select(this)
-          .attr("stroke", "lightgray")
-          .attr("stroke-width", 2);
-        d3.select(tooltipRef.current)
-          .style("opacity", 1)
-          .html(`<strong>${d.data.name}</strong><br>Count: ${d.data.value}`);
-      })
-      .on("mousemove", event => {
-        const [x, y] = d3.pointer(event, containerRef.current);
-        d3.select(tooltipRef.current)
-          .style("left", `${x + 15}px`)
-          .style("top", `${y + 15}px`);
-      })
-      .on("mouseout", function () {
-        d3.select(this)
-          .attr("stroke", null)
-          .attr("stroke-width", null);
-        d3.select(tooltipRef.current).style("opacity", 0);
-      });
-    /*
-    outerNodes.forEach(outer => {
-      const parent = outer.parent;
-      if (!parent) return;
-      const midAngle = (parent.x0 + parent.x1) / 2;
-      const adjustedMid = midAngle - Math.PI/2;
-      const drawLine = quadrantCenters.some(center => Math.abs(adjustedMid - center) < threshold);
-      if (drawLine) {
-        const angle = outer.x0 - Math.PI / 2;
-        const x1 = (innerRadius + innerThickness) * Math.cos(angle);
-        const y1 = (innerRadius + innerThickness) * Math.sin(angle);
-        const x2 = outerRadius * Math.cos(angle);
-        const y2 = outerRadius * Math.sin(angle);
-        g.append("line")
-          .attr("x1", x1)
-          .attr("y1", y1)
-          .attr("x2", x2)
-          .attr("y2", y2)
-          .attr("stroke", "white")
-          .attr("stroke-width", 4);
-      }
-    });
-    */
-
-    const legendData = Object.entries(colorScheme);
-    const legend = svg
-      .append("g")
-      .attr("class", "legend")
-      .attr("transform", `translate(${width - 95}, -10)`);
-
-    legend.selectAll("g")
-      .data(legendData)
-      .enter()
-      .append("g")
-      .attr("transform", (d, i) => `translate(0, ${i * 9})`)
-      .each(function (d) {
-        const gLegend = d3.select(this);
-        gLegend.append("rect")
-          .attr("width", 6)
-          .attr("height", 6)
-          .attr("fill", d[1]);
-        gLegend.append("text")
-          .attr("x", 10)
-          .attr("y", 5)
-          .style("fill", "black")
-          //.style("font-weight", "bold")
-          .style("font-size", "6px")
-          .text(d[0]);
-      });
-
-    return () => {
-      d3.select(svgRef.current).selectAll("*").remove();
-    };
-  }, []);
-
+function Tooltip({ tip }: { tip: { x: number; y: number; html: React.ReactNode } | null }) {
+  if (!tip) return null;
   return (
-    <Container size="md">
-      <div className={classes.inner} style={{ display: 'flex', flexDirection: 'column' }}>
-        <div className={classes.content}>
-          <Title order={1}>NCPI FHIR-Aggregator Data</Title>
-          <Text mt="md" size="sm" color="dimmed" italic>
-            Data ETL Timestamp: April 2025
-          </Text>
-          <br />
-          <Text>
-          The NCPI FHIR-aggregator features a suite of Python clients that convert data from the Cancer Data Aggregator (CDA), Genomic Data Commons (GDC), Cellosaurus Cell-Lines, International Cancer Genome Consortium (ICGC), Human Tumor Atlas Network (HTAN), 1000 Genomes, and GTEx repositories into 🔥 FHIR format. Our current data summary: 
-          </Text>
-          <br />
-          <br />
-        </div>
-        <div className="chart-container" ref={containerRef}>
-          <svg ref={svgRef} width="850" height="850"></svg>
-          <div ref={tooltipRef} className="tooltip"></div>
-        </div>
-      </div>
+    <div className="viz-tooltip" style={{ left: tip.x + 14, top: tip.y + 14 }}>
+      {tip.html}
+    </div>
+  );
+}
 
+function Stat({ value, label, note }: { value: string; label: string; note?: string }) {
+  return (
+    <Paper withBorder radius="md" p="md">
+      <Text fz={30} fw={700} lh={1.15} className="stat-value">{value}</Text>
+      <Text size="sm" fw={600}>{label}</Text>
+      {note && <Text size="xs" c="dimmed">{note}</Text>}
+    </Paper>
+  );
+}
+
+function SourceBars() {
+  const [tip, setTip] = useState<{ x: number; y: number; html: React.ReactNode } | null>(null);
+  const rows = SOURCES.map((s) => ({ s, n: sourceTotal(s) })).sort((a, b) => b.n - a.n);
+  const max = rows[0].n;
+  const W = 720, labelW = 150, valueW = 70, rowH = 30, barH = 16;
+  const plotW = W - labelW - valueW;
+  return (
+    <div className="viz-frame" onMouseLeave={() => setTip(null)}>
+      <svg viewBox={`0 0 ${W} ${rows.length * rowH + 8}`} style={{ maxWidth: W }} role="img" aria-label="Resources per source">
+        {rows.map(({ s, n }, i) => {
+          const y = i * rowH + 4;
+          const w = Math.max(2, (n / max) * plotW);
+          return (
+            <g key={s}
+               onMouseMove={(e) => setTip({ x: e.nativeEvent.offsetX, y: e.nativeEvent.offsetY,
+                 html: <><b>{s}</b><br />{fmt(n)} resources<br />{(100 * n / siteData.total).toFixed(1)}% of all</> })}>
+              <rect x={0} y={y - 2} width={W} height={rowH - 4} fill="transparent" />
+              <text x={labelW - 10} y={y + barH / 2 + 4} textAnchor="end" className="viz-label">{s}</text>
+              <rect x={labelW} y={y} width={w} height={barH} rx={4} fill={BAR} />
+              <text x={labelW + w + 8} y={y + barH / 2 + 4} className="viz-value">{fmt(n)}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <Tooltip tip={tip} />
+    </div>
+  );
+}
+
+function SourceTypeMatrix() {
+  const [tip, setTip] = useState<{ x: number; y: number; html: React.ReactNode } | null>(null);
+  const cellW = 74, cellH = 30, labelW = 190, headH = 92;
+  const W = labelW + SOURCES.length * cellW + 90;
+  const H = headH + TYPE_ORDER.length * cellH;
+  return (
+    <div className="viz-frame viz-scroll" onMouseLeave={() => setTip(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 640, maxWidth: W }} role="img"
+           aria-label="Resources by source and resource type">
+        {SOURCES.map((s, j) => (
+          <text key={s} transform={`translate(${labelW + j * cellW + cellW / 2}, ${headH - 10}) rotate(-35)`}
+                className="viz-label">{s}</text>
+        ))}
+        <text x={labelW + SOURCES.length * cellW + 10} y={headH - 10} className="viz-label" fontWeight={600}>Total</text>
+        {TYPE_ORDER.map((t, i) => {
+          const y = headH + i * cellH;
+          return (
+            <g key={t}>
+              <text x={labelW - 10} y={y + cellH / 2 + 4} textAnchor="end" className="viz-label">{t}</text>
+              {SOURCES.map((s, j) => {
+                const n = BY_SOURCE[s][t] || 0;
+                const x = labelW + j * cellW;
+                return (
+                  <g key={s}
+                     onMouseMove={(e) => setTip({ x: e.nativeEvent.offsetX, y: e.nativeEvent.offsetY,
+                       html: <><b>{s}</b> · {t}<br />{n ? `${fmt(n)} resources` : 'none'}</> })}>
+                    <rect x={x + 1} y={y + 1} width={cellW - 2} height={cellH - 2} rx={4}
+                          fill={n ? seqColor(n) : 'var(--viz-empty)'} />
+                    {n > 0 && (
+                      <text x={x + cellW / 2} y={y + cellH / 2 + 4} textAnchor="middle" className="viz-cell"
+                            fill={seqInk(n)}>{compact(n)}</text>
+                    )}
+                  </g>
+                );
+              })}
+              <text x={labelW + SOURCES.length * cellW + 10} y={y + cellH / 2 + 4} className="viz-value">
+                {fmt(BY_TYPE[t])}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <Group gap={6} mt={6} className="viz-legend" aria-hidden>
+        <Text size="xs" c="dimmed">fewer</Text>
+        {SEQ.map((c, k) => (
+          <span key={c} title={`10^${k}–10^${k + 1}`} style={{ background: c }} className="viz-swatch" />
+        ))}
+        <Text size="xs" c="dimmed">more (each step ×10)</Text>
+      </Group>
+      <Tooltip tip={tip} />
+    </div>
+  );
+}
+
+function CountsTable() {
+  return (
+    <div className="viz-scroll">
+      <Table striped withTableBorder fz="sm" miw={760}>
+        <Table.Thead>
+          <Table.Tr>
+            <Table.Th>Resource type</Table.Th>
+            {SOURCES.map((s) => <Table.Th key={s} ta="right">{s}</Table.Th>)}
+            <Table.Th ta="right">Total</Table.Th>
+          </Table.Tr>
+        </Table.Thead>
+        <Table.Tbody>
+          {TYPE_ORDER.map((t) => (
+            <Table.Tr key={t}>
+              <Table.Td>{t}</Table.Td>
+              {SOURCES.map((s) => <Table.Td key={s} ta="right">{BY_SOURCE[s][t] ? fmt(BY_SOURCE[s][t]) : '–'}</Table.Td>)}
+              <Table.Td ta="right" fw={600}>{fmt(BY_TYPE[t])}</Table.Td>
+            </Table.Tr>
+          ))}
+          <Table.Tr>
+            <Table.Td fw={600}>All</Table.Td>
+            {SOURCES.map((s) => <Table.Td key={s} ta="right" fw={600}>{fmt(sourceTotal(s))}</Table.Td>)}
+            <Table.Td ta="right" fw={700}>{fmt(siteData.total)}</Table.Td>
+          </Table.Tr>
+        </Table.Tbody>
+      </Table>
+    </div>
+  );
+}
+
+export default function Data() {
+  const [view, setView] = useState('chart');
+  const nSources = useMemo(() => SOURCES.filter((s) => s !== 'Aggregator vocabulary').length, []);
+  return (
+    <Container size="lg" className="page">
+      <Title order={1}>Data</Title>
+      <Text mt="sm" maw={760}>
+        The FHIR-Aggregator converts records from the Genomic Data Commons (GDC), the Cancer Data Aggregator (CDA),
+        the Human Tumor Atlas Network (HTAN), GTEx, ICGC, 1000 Genomes and Cellosaurus into FHIR resources and serves
+        them from one endpoint.
+      </Text>
+
+      <SimpleGrid cols={{ base: 2, sm: 4 }} mt="xl" spacing="md">
+        <Stat value={fmt(siteData.total)} label="FHIR resources" note="data resources in the store" />
+        <Stat value={`${nSources}`} label="sources" />
+        <Stat value={fmt(BY_TYPE.ResearchStudy)} label="research studies" />
+        <Stat value={fmt(BY_TYPE.Patient)} label="Patient resources" note="per source; one person can appear in several" />
+      </SimpleGrid>
+
+      <Title order={3} mt={48}>Resources per source</Title>
+      <SourceBars />
+
+      <Group justify="space-between" mt={48} align="flex-end">
+        <Title order={3}>What each source contributes</Title>
+        <SegmentedControl size="xs" value={view} onChange={setView}
+                          data={[{ label: 'Chart', value: 'chart' }, { label: 'Table', value: 'table' }]} />
+      </Group>
+      <Text size="sm" c="dimmed" mt={4}>Resources by type and source. Hover a cell for the exact count.</Text>
+      {view === 'chart' ? <SourceTypeMatrix /> : <CountsTable />}
+
+      <Text size="xs" c="dimmed" mt="xl" maw={760}>
+        Counts are exact: one per resource id in the release files loaded into the store (last loaded August 2025),
+        generated {siteData.generated}. They exclude the server&apos;s 19 SearchParameter definitions. The server&apos;s
+        search totals (<code>Bundle.total</code>) are estimates and should not be used as counts. &ldquo;Aggregator
+        vocabulary&rdquo; is the set of summary Observations describing the codes used across sources.
+      </Text>
     </Container>
   );
-};
-
-export default D3Sunburst;
+}

@@ -3,60 +3,73 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --tooltip-color: black;
-  --tooltip-bg: lightgray;
-  --tooltip-padding: 5px;
-  --tooltip-fontsize: 12px;
-  --tooltip-border: 1px solid #ccc;
-  --tooltip-radius: 6px;
+  --page-bg: #ffffff;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #52514e;
+  --ink-3: #898781;
+  --rule: #e1e0d9;
+  --viz-empty: #f0efea;
+  --brand: #257de0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  background: var(--page-bg);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  background-image: url('/background_5.jpg');
-  background-repeat: no-repeat;
-  background-position: center center;
-  background-attachment: fixed;
-  background-size: cover;
-  font-family: 'Greycliff CF', sans-serif;
+/* page shell */
+.site-header {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: saturate(1.4) blur(8px);
+  border-bottom: 1px solid var(--rule);
 }
+.site-header-inner {
+  max-width: 1120px; margin: 0 auto; padding: 0 20px;
+  display: flex; align-items: center; gap: 28px; min-height: 60px; flex-wrap: wrap;
+}
+.site-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--ink); white-space: nowrap; }
+.site-brand img { width: 28px; height: 28px; }
+.site-tabs .mantine-Tabs-list::before { display: none; }
+.site-tabs .mantine-Tabs-tab { font-weight: 500; color: var(--ink-2); padding: 18px 12px; }
+.site-tabs .mantine-Tabs-tab[data-active] { color: var(--ink); }
+.page { padding-top: 40px; padding-bottom: 72px; }
+.page h1 { letter-spacing: -0.02em; }
 
-.chart-container svg {
-  overflow: visible;
+/* charts */
+.viz-frame {
+  position: relative; margin-top: 12px; padding: 16px 16px 12px;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 12px;
 }
+.viz-frame svg { width: 100%; height: auto; display: block; overflow: visible; }
+.viz-scroll { overflow-x: auto; }
+.viz-label { font-size: 12px; fill: var(--ink-2); }
+.viz-value { font-size: 12px; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.viz-cell { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; }
+.viz-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; }
+.viz-legend { padding-left: 4px; }
+.viz-tooltip {
+  position: absolute; pointer-events: none; z-index: 30;
+  background: var(--surface); color: var(--ink); font-size: 12px; line-height: 1.45;
+  padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12); white-space: nowrap;
+}
+.stat-value { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
 
-.chart-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: 100px auto 0 auto;
-  max-width: 700px;
-  max-height: 700px;
-  padding: 40px;
-  position: relative;
+/* schema */
+.schema-canvas {
+  height: 760px; margin-top: 14px;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden;
 }
-
-.tooltip {
-  @apply absolute text-center text-sm;
-  padding: var(--tooltip-padding);
-  font-size: var(--tooltip-fontsize);  
-  color: var(--tooltip-color);
-  background: var(--tooltip-bg);
-  border: var(--tooltip-border);
-  border-radius: var(--tooltip-radius);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s ease-in-out;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-  z-index: 9999;
+.schema-node {
+  width: 200px; min-height: 58px; padding: 8px 12px;
+  background: var(--surface); border: 1px solid var(--rule); border-top: 4px solid; border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
+.schema-node-name { font-weight: 600; font-size: 13px; color: var(--ink); }
+.schema-node-count { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.schema-self { color: var(--ink-3); }
+.schema-handle { opacity: 0; }

@@ -1,376 +1,153 @@
-import React from 'react';
-import {ReactFlow, MiniMap, Controls, Background, useNodesState, useEdgesState, useReactFlow } from '@xyflow/react';
-import Dagre from '@dagrejs/dagre';
+import React, { useMemo, useState } from 'react';
+import { ReactFlow, Controls, Background, Handle, Position, MarkerType, type Node, type Edge, type NodeProps } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { Container, Title, Text } from '@mantine/core';
-import classes from '@/pages/HeroBullets.module.css';
+import { Container, Group, Switch, Text, Title } from '@mantine/core';
+import siteData from '@/data/site-data.json';
 
-const nodeColors = {
-  ResearchStudy: '#4D9EE2',
-  ResearchSubject: '#4D9EE2',
-  Patient: '#4D9EE2',
-  Specimen: '#4D9EE2',
-  Observation: '#4D9EE2',
-  DocumentReference: '#4D9EE2',
-  Condition: '#4D9EE2',
-  MedicationAdministration: '#4D9EE2',
-  Medication: '#4D9EE2',
-  Practitioner: '#4D9EE2',
-  Organization: '#4D9EE2',
-  Group: '#4D9EE2',
-  ServiceRequest: '#4D9EE2',
-  Substance: '#4D9EE2',
-  SubstanceDefinition: '#4D9EE2',
+type Link = { source: string; element: string; target: string; resources: number };
+const LINKS = siteData.links as Link[];
+const BY_TYPE = siteData.byType as Record<string, number>;
+
+// domain groups; colors are reference-palette categorical slots 1-5 in their validated order
+const GROUPS: { name: string; color: string; types: string[] }[] = [
+  { name: 'Study', color: '#257de0', types: ['ResearchStudy', 'ResearchSubject', 'Group'] },
+  { name: 'Participant', color: '#f47230', types: ['Patient', 'Condition', 'BodyStructure'] },
+  { name: 'Biospecimen', color: '#00b894', types: ['Specimen', 'Practitioner', 'Organization'] },
+  { name: 'Data and files', color: '#f2a600', types: ['Observation', 'DocumentReference', 'ServiceRequest', 'ImagingStudy'] },
+  { name: 'Treatment', color: '#ee7fac', types: ['MedicationAdministration', 'Medication'] },
+];
+const GROUP_OF: Record<string, (typeof GROUPS)[number]> = Object.fromEntries(
+  GROUPS.flatMap((g) => g.types.map((t) => [t, g])),
+);
+// layered layout: referenced resources above the resources that point to them
+const COL = 230, ROW = 150;
+const POS: Record<string, [number, number]> = {
+  ResearchStudy: [0, 0], Patient: [2.5, 0], Organization: [5, 0], Medication: [6.2, 0],
+  ResearchSubject: [0, 1], Group: [1.1, 1.5], Condition: [2.2, 1], BodyStructure: [3.3, 1], Practitioner: [5, 1],
+  MedicationAdministration: [6.2, 1],
+  Specimen: [3.6, 2],
+  ServiceRequest: [2.6, 3], ImagingStudy: [4.8, 3],
+  DocumentReference: [3.4, 4],
+  Observation: [3.6, 5.2],
 };
+const fmt = (n: number) => n.toLocaleString('en-US');
+const compact = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : `${n}`);
 
-const initialNodes = [
-  {
-    id: 'ResearchStudy',
-    data: { label: 'ResearchStudy' },
-    sourcePosition: 'bottom',
-    targetPosition: 'bottom',
-    style: {
-      backgroundColor: nodeColors.ResearchStudy,
-      color: 'white',
-      borderRadius: '10px',
-      padding: '10px',
-      border: '2px solid #2D4159',
-      fontWeight: 'bold',
-    },
-  },
-  {
-    id: 'ResearchSubject',
-    data: { label: 'ResearchSubject' },
-    sourcePosition: 'bottom',
-    targetPosition: 'bottom',
-    style: {
-      backgroundColor: nodeColors.ResearchSubject,
-      color: 'white',
-      borderRadius: '10px',
-      padding: '10px',
-      border: '2px solid #2D4159',
-      fontWeight: 'bold',
-    },
-  },
-  {
-    id: 'Patient',
-    data: { label: 'Patient' },
-    sourcePosition: 'bottom',
-    targetPosition: 'bottom',
-    style: {
-      backgroundColor: nodeColors.Patient,
-      color: 'white',
-      borderRadius: '10px',
-      padding: '10px',
-      border: '2px solid #2D4159',
-      fontWeight: 'bold',
-    },
-  },
-  {
-    id: 'Specimen',
-    data: { label: 'Specimen' },
-    sourcePosition: 'bottom',
-    targetPosition: 'bottom',
-    style: {
-      backgroundColor: nodeColors.Specimen,
-      color: 'white',
-      borderRadius: '10px',
-      padding: '10px',
-      border: '2px solid #2D4159',
-      fontWeight: 'bold',
-    },
-  },
-  {
-    id: 'Observation',
-    data: { label: 'Observation' },
-    sourcePosition: 'bottom',
-    targetPosition: 'bottom',
-    style: {
-      backgroundColor: nodeColors.Observation,
-      color: 'white',
-      borderRadius: '10px',
-      padding: '10px',
-      border: '2px solid #2D4159',
-      fontWeight: 'bold',
-    },
-  },
-  {
-    id: 'DocumentReference',
-    data: { label: 'DocumentReference' },
-    sourcePosition: 'bottom',
-    targetPosition: 'bottom',
-    style: {
-      backgroundColor: nodeColors.DocumentReference,
-      color: 'white',
-      borderRadius: '10px',
-      padding: '10px',
-      border: '2px solid #2D4159',
-      fontWeight: 'bold',
-    },
-  },
-  {
-    id: 'Condition',
-    data: { label: 'Condition' },
-    sourcePosition: 'bottom',
-    targetPosition: 'bottom',
-    style: {
-      backgroundColor: nodeColors.Condition,
-      color: 'white',
-      borderRadius: '10px',
-      padding: '10px',
-      border: '2px solid #2D4159',
-      fontWeight: 'bold',
-    },
-  },
-  {
-    id: 'MedicationAdministration',
-    data: { label: 'MedicationAdministration' },
-    sourcePosition: 'bottom',
-    targetPosition: 'bottom',
-    style: {
-      backgroundColor: nodeColors.MedicationAdministration,
-      color: 'white',
-      borderRadius: '10px',
-      padding: '10px',
-      border: '2px solid #2D4159',
-      fontWeight: 'bold',
-    },
-  },
-  {
-    id: 'Medication',
-    data: { label: 'Medication' },
-    sourcePosition: 'bottom',
-    targetPosition: 'bottom',
-    style: {
-      backgroundColor: nodeColors.Medication,
-      color: 'white',
-      borderRadius: '10px',
-      padding: '10px',
-      border: '2px solid #2D4159',
-      fontWeight: 'bold',
-    },
-  },
-  {
-    id: 'Substance',
-    data: { label: 'Substance' },
-    sourcePosition: 'bottom',
-    targetPosition: 'bottom',
-    style: {
-      backgroundColor: nodeColors.Medication,
-      color: 'white',
-      borderRadius: '10px',
-      padding: '10px',
-      border: '2px solid #2D4159',
-      fontWeight: 'bold',
-    },
-  },
-  {
-    id: 'SubstanceDefinition',
-    data: { label: 'SubstanceDefinition' },
-    sourcePosition: 'bottom',
-    targetPosition: 'bottom',
-    style: {
-      backgroundColor: nodeColors.Medication,
-      color: 'white',
-      borderRadius: '10px',
-      padding: '10px',
-      border: '2px solid #2D4159',
-      fontWeight: 'bold',
-    },
-  },
-  {
-    id: 'Practitioner',
-    data: { label: 'Practitioner' },
-    sourcePosition: 'bottom',
-    targetPosition: 'bottom',
-    style: {
-      backgroundColor: nodeColors.Practitioner,
-      color: 'white',
-      borderRadius: '10px',
-      padding: '10px',
-      border: '2px solid #2D4159',
-      fontWeight: 'bold',
-    },
-  },
-  {
-    id: 'Organization',
-    data: { label: 'Organization' },
-    sourcePosition: 'bottom',
-    targetPosition: 'bottom',
-    style: {
-      backgroundColor: nodeColors.Organization,
-      color: 'white',
-      borderRadius: '10px',
-      padding: '10px',
-      border: '2px solid #2D4159',
-      fontWeight: 'bold',
-    },
-  },
-  {
-    id: 'Group',
-    data: { label: 'Group' },
-    sourcePosition: 'bottom',
-    targetPosition: 'bottom',
-    style: {
-      backgroundColor: nodeColors.Organization,
-      color: 'white',
-      borderRadius: '10px',
-      padding: '10px',
-      border: '2px solid #2D4159',
-      fontWeight: 'bold',
-    },
-  },
-  {
-    id: 'ServiceRequest',
-    data: { label: 'ServiceRequest' },
-    sourcePosition: 'bottom',
-    targetPosition: 'bottom',
-    style: {
-      backgroundColor: nodeColors.Organization,
-      color: 'white',
-      borderRadius: '10px',
-      padding: '10px',
-      border: '2px solid #2D4159',
-      fontWeight: 'bold',
-    },
-  },
-];
+type TypeNodeData = { type: string; count: number; color: string; selfLinks: string[] };
 
-const initialEdges = [
-  { id: 'researchstudy-researchsubject', source: 'ResearchSubject', target: 'ResearchStudy', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'researchsubject-patient', source: 'ResearchSubject', target: 'Patient', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'condition-patient', source: 'Condition', target: 'Patient', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'sample-researchsubject', source: 'Specimen', target: 'Patient', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'sample-practitioner', source: 'Specimen', target: 'Practitioner', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'practitioner-organization', source: 'Practitioner', target: 'Organization', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'medicationadministration-patient', source: 'MedicationAdministration', target: 'Patient', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'medicationadministration-medication', source: 'MedicationAdministration', target: 'Medication', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'medication-substance', source: 'Medication', target: 'Substance', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'substance-substancedefinition', source: 'Substance', target: 'SubstanceDefinition', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'observation-specimen', source: 'Observation', target: 'Specimen', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'observation-documentreference', source: 'Observation', target: 'DocumentReference', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'observation-condition', source: 'Observation', target: 'Condition', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'observation-patient', source: 'Observation', target: 'Patient', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'documentreference-specimen', source: 'DocumentReference', target: 'Specimen', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'documentreference-patient', source: 'DocumentReference', target: 'Patient', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'documentreference-group', source: 'DocumentReference', target: 'Group', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'documentreference-servicerequest', source: 'DocumentReference', target: 'ServiceRequest', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'group-specimen', source: 'Group', target: 'Specimen', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'group-patient', source: 'Group', target: 'Patient', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'servicerequest-patient', source: 'ServiceRequest', target: 'Patient', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'servicerequest-specimen', source: 'ServiceRequest', target: 'Specimen', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'servicerequest-documentreference', source: 'ServiceRequest', target: 'DocumentReference', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'patient-researchstudy', source: 'Patient', target: 'ResearchStudy', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'specimen-researchstudy', source: 'Specimen', target: 'ResearchStudy', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'documentreference-researchstudy', source: 'DocumentReference', target: 'ResearchStudy', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'group-researchstudy', source: 'Group', target: 'ResearchStudy', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'observation-researchstudy', source: 'Observation', target: 'ResearchStudy', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'condition-researchstudy', source: 'Condition', target: 'ResearchStudy', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'medicationadministration-researchstudy', source: 'MedicationAdministration', target: 'ResearchStudy', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'medication-researchstudy', source: 'Medication', target: 'ResearchStudy', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'substance-researchstudy', source: 'Substance', target: 'ResearchStudy', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'substancedefinition-researchstudy', source: 'SubstanceDefinition', target: 'ResearchStudy', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'practitioner-researchstudy', source: 'Practitioner', target: 'ResearchStudy', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-  { id: 'organization-researchstudy', source: 'Organization', target: 'ResearchStudy', markerEnd: { type: 'arrowclosed' }, style: { strokeWidth: 2 } },
-];
+function TypeNode({ data }: NodeProps<Node<TypeNodeData>>) {
+  return (
+    <div className="schema-node" style={{ borderTopColor: data.color }}
+         title={`${data.type}: ${fmt(data.count)} resources${data.selfLinks.length ? `\nalso links to itself: ${data.selfLinks.join(', ')}` : ''}`}>
+      <Handle type="source" position={Position.Top} className="schema-handle" />
+      <div className="schema-node-name">{data.type}</div>
+      <div className="schema-node-count">
+        {fmt(data.count)}
+        {data.selfLinks.length > 0 && <span className="schema-self"> ↻ {data.selfLinks.join(', ')}</span>}
+      </div>
+      <Handle type="target" position={Position.Bottom} className="schema-handle" />
+    </div>
+  );
+}
+const nodeTypes = { type: TypeNode };
 
-const flippedEdges = initialEdges.map((edge) => ({
-  ...edge,
-  id: edge.id.includes('-') ? edge.id.split('-').reverse().join('-') : edge.id,
-  source: edge.target,
-  target: edge.source,
-}));
+function build(showPartOf: boolean) {
+  // one edge per (referencing type -> referenced type); elements merged
+  const pairs = new Map<string, { source: string; target: string; elements: Map<string, number> }>();
+  const selfLinks = new Map<string, string[]>();
+  for (const l of LINKS) {
+    if (!BY_TYPE[l.source] || !BY_TYPE[l.target]) continue;
+    if (l.element === 'part-of-study' && !showPartOf) continue;
+    if (l.source === l.target) {
+      selfLinks.set(l.source, [...(selfLinks.get(l.source) || []), l.element]);
+      continue;
+    }
+    const key = `${l.source}>${l.target}`;
+    const p = pairs.get(key) || { source: l.source, target: l.target, elements: new Map() };
+    p.elements.set(l.element, (p.elements.get(l.element) || 0) + l.resources);
+    pairs.set(key, p);
+  }
+  const types = Object.keys(BY_TYPE).filter((t) => GROUP_OF[t] && POS[t]);
 
-const getLayoutedElements = (nodes, edges, options) => {
-  const g = new Dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}));
-  g.setGraph({ rankdir: options.direction });
-    edges.forEach((edge) => g.setEdge(edge.source, edge.target));
-  nodes.forEach((node) => {
-    g.setNode(node.id, {
-      ...node,
-      width: node.measured?.width ?? 80,
-      height: node.measured?.height ?? 70,
-    });
+  const nodes: Node<TypeNodeData>[] = types.map((t) => {
+    const [cx, cy] = POS[t];
+    return {
+      id: t, type: 'type', position: { x: cx * COL, y: cy * ROW },
+      data: { type: t, count: BY_TYPE[t], color: GROUP_OF[t].color, selfLinks: selfLinks.get(t) || [] },
+      draggable: true,
+    };
   });
-  Dagre.layout(g);
-  
-  return {
-    nodes: nodes.map((node) => {
-      const position = g.node(node.id);
-      return {
-        ...node,
-        position: {
-          x: position.x - (node.measured?.width ?? 0) / 2,
-          y: position.y - (node.measured?.height ?? 0) / 2,
-        },
-      };
-    }),
-    edges,
-  };
-};
-
-// function ResetViewButton({ style = {} }) {
-//   const { setViewport } = useReactFlow();
-//   const handleClick = () => {
-//     console.log('Reset View clicked');
-//     setViewport({ x: 0, y: 0, zoom: 1 }, { duration: 500 });
-//   };
-//   return (
-//     <button
-//       style={{
-//         position: 'absolute',
-//         zIndex: 1000,
-//         padding: '8px 16px',
-//         fontSize: '16px',
-//         backgroundColor: '#fff',
-//         border: '1px solid #ccc',
-//         borderRadius: '4px',
-//         ...style,
-//       }}
-//       onClick={handleClick}
-//     >
-//       Reset View
-//     </button>
-//   );
-// }
+  const edges: Edge[] = [...pairs.values()].map((p) => {
+    const total = Math.max(...p.elements.values());
+    const isPartOf = p.elements.size === 1 && p.elements.has('part-of-study');
+    const stroke = isPartOf ? '#c3c2bd' : '#9a998f';
+    return {
+      id: `${p.source}>${p.target}`,
+      source: p.source, target: p.target, // from the resource holding the reference to the one it points at
+      type: 'default',
+      label: [...p.elements.keys()].join(', '),
+      data: { elements: [...p.elements.entries()] },
+      labelStyle: { fontSize: 11, fill: '#52514e' },
+      labelBgStyle: { fill: '#ffffff', fillOpacity: 0.95 },
+      labelBgPadding: [4, 2] as [number, number],
+      markerEnd: { type: MarkerType.ArrowClosed, color: stroke, width: 14, height: 14 },
+      style: { stroke, strokeWidth: 1 + Math.log10(total) * 0.55, strokeDasharray: isPartOf ? '4 4' : undefined },
+      interactionWidth: 18,
+    };
+  });
+  return { nodes, edges };
+}
 
 export default function Schema() {
-  const direction = 'TB';
-  const layouted = getLayoutedElements(initialNodes, flippedEdges, { direction });
-  const [nodes, setNodes, onNodesChange] = useNodesState(layouted.nodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-
+  const [showPartOf, setShowPartOf] = useState(false);
+  const { nodes, edges } = useMemo(() => build(showPartOf), [showPartOf]);
+  const [tip, setTip] = useState<{ x: number; y: number; html: React.ReactNode } | null>(null);
+  const onEdgeHover = (e: React.MouseEvent, edge: Edge) => {
+    const box = (e.currentTarget as HTMLElement).closest('.schema-canvas')!.getBoundingClientRect();
+    const els = (edge.data as { elements: [string, number][] }).elements;
+    setTip({ x: e.clientX - box.left, y: e.clientY - box.top, html: (
+      <><b>{edge.source}</b> → <b>{edge.target}</b>
+        {els.map(([el, n]) => <div key={el}>{el}: {fmt(n)} resources</div>)}</>) });
+  };
   return (
-    <Container size="md">
-      <div className={classes.inner}>
-        <div className={classes.content}>
-          <Title order={1}>NCPI FHIR-Aggregator Schema</Title>
-          <Text>
-            <br />
-            The NCPI FHIR-Aggregator schema is the underlying structure and data model that organizes FHIR resources such as
-            patient records, specimens, or diagnoses. This allows for consistent data exchange and navigation across platforms.
-            It standardizes data by enforcing specific attributes, relationships, and data types, which in turn simplifies data integration.
-            Here we demo NCPI FHIR-Aggregator's high level schema graph definition used to integrate and transform consortium level data:
-          </Text>
-        </div>
-      </div>
-      <div style={{ width: '100vw', height: '100vh' }}>
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          panOnDrag={false}
-          zoomOnScroll={false}
-          zoomOnPinch={false}
-          onNodesChange={onNodesChange}
-          onEdgesChange={onEdgesChange}
-          connectOnClick={false}
-          preventScrolling={false}
-        >
-          <Controls style={{ position: 'absolute', top: 10, left: 10, right: 'auto', bottom: 'auto' }} />
-          <Background />
-          {/*<ResetViewButton style={{ position: 'absolute', top: 'auto', left: 10 , right: 'auto', bottom: 10 }} />*/}
+    <Container size="lg" className="page">
+      <Title order={1}>Schema</Title>
+      <Text mt="sm" maw={760}>
+        Every source is converted to the same set of FHIR R4 resources and the same references between them, so one
+        query can follow a patient from study to specimen to data file in any source. The graph is drawn from the
+        data itself: each arrow points from a resource to the resource it references, labelled with the element that
+        holds the reference. Hover an arrow for how many resources carry it. Node numbers are resource counts.
+      </Text>
+      <Group mt="md" gap="lg" wrap="wrap">
+        {GROUPS.map((g) => (
+          <Group key={g.name} gap={6}>
+            <span className="viz-swatch" style={{ background: g.color }} />
+            <Text size="sm">{g.name}</Text>
+          </Group>
+        ))}
+        <Switch size="sm" ml="auto" checked={showPartOf} onChange={(e) => setShowPartOf(e.currentTarget.checked)}
+                label="Show part-of-study links" />
+      </Group>
+      {!showPartOf && (
+        <Text size="xs" c="dimmed" mt={6}>
+          Every resource also references its ResearchStudy through the part-of-study extension; switch it on to see
+          those links.
+        </Text>
+      )}
+      <div className="schema-canvas" style={{ position: 'relative' }}>
+        <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.06 }}
+                   onEdgeMouseEnter={onEdgeHover} onEdgeMouseMove={onEdgeHover} onEdgeMouseLeave={() => setTip(null)}
+                   minZoom={0.3} zoomOnScroll={false} preventScrolling={false} nodesConnectable={false}
+                   proOptions={{ hideAttribution: true }}>
+          <Controls showInteractive={false} />
+          <Background gap={24} color="#ebeae5" />
         </ReactFlow>
+        {tip && <div className="viz-tooltip" style={{ left: tip.x + 14, top: tip.y + 14 }}>{tip.html}</div>}
       </div>
+      <Text size="xs" c="dimmed" mt="sm" maw={760}>
+        Links counted in the release files loaded into the store, generated {siteData.generated}. MedicationAdministration
+        records carry the drug as a code; Medication resources are linked to their study, not to individual administrations.
+      </Text>
     </Container>
   );
 }
