@@ -20,14 +20,14 @@ const FEATURES = [
 ];
 
 const Tools = () => (
-  <Container size="lg" className="page">
+  <Container size="lg" className="page page-top">
     <Title order={1}>NCPI FHIR-Aggregator Query</Title>
     <Text mt="sm" maw={760}>
       Designed to simplify data retrieval and local analysis for users of all backgrounds, the NCPI FHIR-Aggregator
       query operates as a locally hosted command line interface (CLI) tool that executes graph-based traversals across
       multiple interconnected FHIR graphs.
     </Text>
-    <Title order={3} mt={40}>Key technical features</Title>
+    <Title order={3} mt={32}>Key technical features</Title>
     <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" mt="md">
       {FEATURES.map((f) => (
         <Paper key={f.title} withBorder radius="md" p="lg">

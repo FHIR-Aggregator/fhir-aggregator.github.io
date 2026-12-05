@@ -21,7 +21,7 @@ const notebooks = [
 ];
 
 const NoteBook = () => (
-  <Container size="lg" pb={72}>
+  <Container size="lg" pt={40} pb={56}>
     <Title order={3}>Interactive Jupyter notebooks</Title>
     <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" mt="md">
       {notebooks.map((nb, i) => (

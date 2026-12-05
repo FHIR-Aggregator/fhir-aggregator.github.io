@@ -34,6 +34,20 @@ The `pages/api` directory is mapped to `/api/*`. Files in this directory are tre
 
 This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Updating the counts
+
+The Data and Schema pages read `src/data/site-data.json`. It is a static file, not a live query: the server's
+search totals are estimates, so the counts are taken from the release files instead. Regenerate it after each
+data load and commit the result:
+
+```bash
+python3 scripts/build_site_data.py /path/to/release-files --exclude scripts/not_in_store.tsv
+```
+
+`/path/to/release-files` holds the `FHIRIZED-<SOURCE>/META/*.ndjson` files that were imported (and `PATCHES/META`
+if present). `scripts/not_in_store.tsv` lists resources that are in those files but were not imported; update it
+when that changes. Also update the load date shown on the About and Data pages.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

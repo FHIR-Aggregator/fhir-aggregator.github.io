@@ -64,7 +64,7 @@ function SourceBars() {
 
 function SourceTypeMatrix() {
   const [tip, setTip] = useState<{ x: number; y: number; html: React.ReactNode } | null>(null);
-  const cellW = 74, cellH = 30, labelW = 190, headH = 92;
+  const cellW = 74, cellH = 30, labelW = 190, headH = 78;
   const W = labelW + SOURCES.length * cellW + 90;
   const H = headH + TYPE_ORDER.length * cellH;
   return (
@@ -158,29 +158,26 @@ export default function Data() {
         them from one endpoint.
       </Text>
 
-      <SimpleGrid cols={{ base: 2, sm: 4 }} mt="xl" spacing="md">
-        <Stat value={fmt(siteData.total)} label="FHIR resources" note="data resources in the store" />
+      <SimpleGrid cols={{ base: 2, sm: 4 }} mt="lg" spacing="md">
+        <Stat value={fmt(siteData.total)} label="FHIR resources" />
         <Stat value={`${nSources}`} label="sources" />
         <Stat value={fmt(BY_TYPE.ResearchStudy)} label="research studies" />
-        <Stat value={fmt(BY_TYPE.Patient)} label="Patient resources" note="per source; one person can appear in several" />
+        <Stat value={fmt(BY_TYPE.Patient)} label="Patient resources" note="counted per source" />
       </SimpleGrid>
 
-      <Title order={3} mt={48}>Resources per source</Title>
+      <Title order={3} mt={40}>Resources per source</Title>
       <SourceBars />
 
-      <Group justify="space-between" mt={48} align="flex-end">
+      <Group justify="space-between" mt={40} align="flex-end">
         <Title order={3}>What each source contributes</Title>
         <SegmentedControl size="xs" value={view} onChange={setView}
                           data={[{ label: 'Chart', value: 'chart' }, { label: 'Table', value: 'table' }]} />
       </Group>
-      <Text size="sm" c="dimmed" mt={4}>Resources by type and source. Hover or tap a cell for the exact count.<span className="only-phone"> Swipe sideways to see every source.</span></Text>
+      <Text size="sm" c="dimmed" mt={4}>Tap a cell for the exact count.<span className="only-phone"> Swipe for more sources.</span></Text>
       {view === 'chart' ? <SourceTypeMatrix /> : <CountsTable />}
 
-      <Text size="xs" c="dimmed" mt="xl" maw={760}>
-        Counts are exact: one per resource id in the release files loaded into the store (last loaded August 2025),
-        generated {siteData.generated}. They exclude the server&apos;s 19 SearchParameter definitions. The server&apos;s
-        search totals (<code>Bundle.total</code>) are estimates and should not be used as counts. &ldquo;Aggregator
-        vocabulary&rdquo; is the set of summary Observations describing the codes used across sources.
+      <Text size="xs" c="dimmed" mt="lg">
+        Exact counts from the August 2025 data load.
       </Text>
     </Container>
   );

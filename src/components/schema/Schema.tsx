@@ -123,9 +123,8 @@ function route(a: { x: number; y: number }, b: { x: number; y: number }, vertica
 export default function Schema() {
   const vertical = useMediaQuery('(max-width: 760px)') ?? false;
   const [showPartOf, setShowPartOf] = useState(false);
-  const [hover, setHover] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>('Specimen');
-  const active = hover || picked;
+  const active = picked;
 
   const geo = useMemo(() => layout(vertical), [vertical]);
   const { pairs, self } = useMemo(() => collect(showPartOf), [showPartOf]);
@@ -178,26 +177,17 @@ export default function Schema() {
   }), [geo]);
 
   return (
-    <Container size="xl" className="page">
+    <Container size="lg" className="page">
       <Title order={1}>Schema</Title>
       <Text mt="sm" maw={780}>
-        Every source is converted to the same FHIR R4 resources, linked by the same references, so one query can follow
-        a patient from study to specimen to data file in any source. This map is drawn from the data itself. Select a
-        resource type to see what it references and what references it.
+        How resources link to each other, drawn from the data. Tap a type to see its links.
       </Text>
-      <Group mt="md" justify="flex-end">
-        <Switch size="sm" checked={showPartOf} onChange={(e) => setShowPartOf(e.currentTarget.checked)}
-                label="Show part-of-study links" />
-      </Group>
-
-      <Grid mt="xs" gutter="md">
-        <Grid.Col span={{ base: 12, lg: 9 }}>
+      <Grid mt="lg" gutter="md">
+        <Grid.Col span={12}>
           <div className="schema-canvas" style={{ aspectRatio: `${bounds.w + 40} / ${bounds.h + 40}` }}>
             <ReactFlow
               nodes={nodes} edges={edges} nodeTypes={nodeTypes}
               fitView fitViewOptions={{ padding: 0.03 }} key={vertical ? 'v' : 'h'}
-              onNodeMouseEnter={(_, n) => n.type === 'type' && setHover(n.id)}
-              onNodeMouseLeave={() => setHover(null)}
               onNodeClick={(_, n) => n.type === 'type' && setPicked(n.id)}
               onPaneClick={() => setPicked(null)}
               nodesConnectable={false} nodesDraggable={false} elementsSelectable={false}
@@ -207,15 +197,13 @@ export default function Schema() {
               <Background gap={24} color="#f0efea" />
             </ReactFlow>
           </div>
-          {!showPartOf && (
-            <Text size="xs" c="dimmed" mt={6}>
-              Every resource also points to its ResearchStudy through the part-of-study extension; these links are hidden
-              to keep the map readable.
-            </Text>
-          )}
+          <Group mt={8} justify="flex-end">
+            <Switch size="xs" checked={showPartOf} onChange={(e) => setShowPartOf(e.currentTarget.checked)}
+                    label="Show links to study" />
+          </Group>
         </Grid.Col>
 
-        <Grid.Col span={{ base: 12, lg: 3 }}>
+        <Grid.Col span={12}>
           <Paper withBorder radius="md" p="md" className="schema-panel">
             {!active ? (
               <Text size="sm" c="dimmed">Select a resource type in the map.</Text>
@@ -226,15 +214,21 @@ export default function Schema() {
                   <Text fw={700}>{active}</Text>
                 </Group>
                 <Text size="sm" c="dimmed">{fmt(BY_TYPE[active])} resources · {LANE_OF[active].name}</Text>
-                <RefList title="References"
-                         rows={outgoing.flatMap((p) => p.elements.map(([e, n]) => ({ e, other: p.target, n })))}
-                         onPick={setPicked} />
-                <RefList title="Referenced by"
-                         rows={incoming.flatMap((p) => p.elements.map(([e, n]) => ({ e, other: p.source, n })))}
-                         onPick={setPicked} />
+                <div className="schema-panel-cols">
+                  <div>
+                    <RefList title="References"
+                             rows={outgoing.flatMap((p) => p.elements.map(([e, n]) => ({ e, other: p.target, n })))}
+                             onPick={setPicked} />
+                  </div>
+                  <div>
+                    <RefList title="Referenced by"
+                             rows={incoming.flatMap((p) => p.elements.map(([e, n]) => ({ e, other: p.source, n })))}
+                             onPick={setPicked} />
+                  </div>
+                </div>
                 {(self.get(active) || []).length > 0 && (
                   <Text size="xs" c="dimmed" mt="sm">
-                    Also references other {active} resources: {(self.get(active) || []).join(', ')}
+                    Also links to itself: {(self.get(active) || []).join(', ')}
                   </Text>
                 )}
               </>
@@ -243,11 +237,6 @@ export default function Schema() {
         </Grid.Col>
       </Grid>
 
-      <Text size="xs" c="dimmed" mt="md" maw={780}>
-        Counts are resources carrying each reference, from the release files loaded into the store, generated{' '}
-        {siteData.generated}. MedicationAdministration records carry the drug as a code; Medication resources are linked
-        to their study, not to individual administrations.
-      </Text>
     </Container>
   );
 }

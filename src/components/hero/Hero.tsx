@@ -33,7 +33,7 @@ function StatusIcon({ done }: { done: boolean }) {
 
 const Hero = () => (
   <Container size="lg" className="page hero">
-    <Grid gutter={{ base: 32, md: 56 }} align="center">
+    <Grid gutter={{ base: 28, md: 48 }} align="center">
       <Grid.Col span={{ base: 12, md: 7 }}>
         <Badge variant="light" size="lg" radius="sm" className="hero-badge">NIH Cloud Platform Interoperability (NCPI)</Badge>
         <Title className="hero-title" mt="md">FHIR-Aggregator</Title>
@@ -41,7 +41,7 @@ const Hero = () => (
           Integrating Fast Healthcare Interoperability Resources (FHIR) from across the NIH Cloud Platform
           Interoperability Program.
         </Text>
-        <Group mt={32} gap="sm" className="hero-actions">
+        <Group mt={28} gap="sm" className="hero-actions">
           <Button size="lg" radius="md" rightSection={<IconArrowRight size={18} />} component="a"
                   href="https://fhir-aggregator.readthedocs.io/en/latest/" target="_blank" rel="noopener noreferrer">
             Get started
@@ -77,7 +77,7 @@ const Hero = () => (
       </Grid.Col>
     </Grid>
 
-    <Text mt={56} maw={760} className="hero-body">
+    <Text mt={40} maw={760} className="hero-body">
       The NCPI FHIR-Aggregator simplifies the use and integration of large-scale, multimodal data into a standard
       graph-based schema. It leverages Google&rsquo;s Cloud Healthcare API to host and serve the data, allowing for
       effortless submission and querying of FHIR-transformed information. This unified framework creates a universal
