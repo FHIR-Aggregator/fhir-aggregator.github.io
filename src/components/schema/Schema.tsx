@@ -246,9 +246,9 @@ function RefList({ title, rows, onPick }: {
 }) {
   return (
     <>
-      <Text size="xs" fw={700} tt="uppercase" c="dimmed" mt="md" mb={4}>{title}</Text>
+      <Text size="xs" fw={700} tt="uppercase" c="dimmed" mt="md" mb={6}>{title}</Text>
       {rows.length === 0 ? <Text size="sm" c="dimmed">none</Text> : (
-        <Stack gap={2}>
+        <Stack gap={0}>
           {[...rows].sort((a, b) => b.n - a.n).map((r) => (
             <UnstyledButton key={`${r.other}-${r.e}`} className="schema-ref" onClick={() => onPick(r.other)}>
               <span className="schema-ref-dot" style={{ background: LANE_OF[r.other].color }} />

@@ -77,7 +77,7 @@ const Hero = () => (
       </Grid.Col>
     </Grid>
 
-    <Text mt={40} maw={760} className="hero-body">
+    <Text mt={36} maw={760} className="hero-body">
       The NCPI FHIR-Aggregator simplifies the use and integration of large-scale, multimodal data into a standard
       graph-based schema. It leverages Google&rsquo;s Cloud Healthcare API to host and serve the data, allowing for
       effortless submission and querying of FHIR-transformed information. This unified framework creates a universal
