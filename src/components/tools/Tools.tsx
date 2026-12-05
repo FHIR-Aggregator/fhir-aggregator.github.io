@@ -23,9 +23,8 @@ const Tools = () => (
   <Container size="lg" className="page page-top">
     <Title order={1}>NCPI FHIR-Aggregator Query</Title>
     <Text mt="sm" maw={760}>
-      Designed to simplify data retrieval and local analysis for users of all backgrounds, the NCPI FHIR-Aggregator
-      query operates as a locally hosted command line interface (CLI) tool that executes graph-based traversals across
-      multiple interconnected FHIR graphs.
+      fq is a command-line tool for researchers who work in Python. It pulls linked FHIR resources from the
+      FHIR-Aggregator into a local database and turns them into dataframes for analysis.
     </Text>
     <Title order={3} mt={32}>Key technical features</Title>
     <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" mt="md">
