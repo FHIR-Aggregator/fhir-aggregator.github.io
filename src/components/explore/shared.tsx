@@ -22,7 +22,7 @@ export const tipAt = (e: React.MouseEvent, box: HTMLElement | null) => {
 export function Precomputed() {
   return (
     <Tooltip multiline w={290} withArrow
-             label="Counts computed from the retrieval when the data were refreshed. Interacting here selects, filters or highlights those results; nothing is recomputed in the browser.">
+             label="Results were computed at retrieval time. Selection and filtering act on these precomputed results; no statistics are recomputed in the browser.">
       <Badge variant="light" color="blue" radius="sm" size="sm">Precomputed</Badge>
     </Tooltip>
   );

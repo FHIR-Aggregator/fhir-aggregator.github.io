@@ -157,7 +157,7 @@ function Traversal() {
 
 /* ---------------- 2. entities linked through patients ---------------- */
 type Ent = { kind: string; label: string; patients: number };
-const KINDS: Record<string, string> = { study: 'Studies', specimen: 'Specimens', gene: 'Driver genes', treatment: 'Treatments', sex: 'Sex' };
+const KINDS: Record<string, string> = { study: 'Studies', specimen: 'Specimens', gene: 'Genes', treatment: 'Treatments', sex: 'Sex' };
 const KIND_ORDER = Object.keys(KINDS);
 const kindColor = (k: string) => CAT[KIND_ORDER.indexOf(k)];
 
@@ -334,7 +334,7 @@ function Genes() {
   return (
     <>
       <SegmentedControl size="xs" mb="xs" value={set} onChange={setSet}
-                        data={[{ label: 'Driver genes discussed in the manuscript', value: 'drivers' }, { label: 'Most frequently altered', value: 'top' }]} />
+                        data={[{ label: 'Selected genes', value: 'drivers' }, { label: 'Most frequently altered genes', value: 'top' }]} />
       <div ref={box} style={{ position: 'relative' }} onMouseLeave={() => setTip(null)}>
         {rows.map((r) => {
           const obs = d3.sum(Object.values(r.classes) as number[]);
@@ -355,7 +355,7 @@ function Genes() {
         })}
         <HoverTip tip={tip} />
       </div>
-      <Text size="xs" c="dimmed" mt={6}>Bar length: patients. Fill: share of that gene&rsquo;s variant observations by class.</Text>
+      <Text size="xs" c="dimmed" mt={6}>Bar length: number of patients. Fill: proportion of variant observations by variant class.</Text>
       <Group gap="md" mt={4}>
         {CLASSES.map((c, k) => <Group key={c} gap={4}><span className="viz-swatch" style={{ background: CAT[k] }} /><Text size="xs">{c}</Text></Group>)}
       </Group>
@@ -443,8 +443,8 @@ export default function Cohort() {
       </SimpleGrid>
 
       {BR && (
-        <Panel title="Data files"
-               lead={`${fmt(BR.files)} data files for ${fmt(BR.gdc_patients)} of the cohort's participants, by GDC project, data category and format. Select a project to trace its files.`}
+        <Panel title="Associated data files"
+               lead={`${fmt(BR.files)} GDC data files associated with ${fmt(BR.gdc_patients)} cohort participants, by GDC project, data category and data format.`}
                reproduce={<Commands lines={`explore/cholangiocarcinoma/retrieve.sh
 explore/cholangiocarcinoma/retrieve_bridge.sh
 python3 explore/cholangiocarcinoma/derive.py`} />}>
@@ -452,13 +452,13 @@ python3 explore/cholangiocarcinoma/derive.py`} />}>
         </Panel>
       )}
 
-      <Panel title="Connected through patients"
-             lead="Studies, specimens, driver genes, treatments and sex are linked whenever the same patients carry them. Hover or select an item to see what its patients share."
+      <Panel title="Co-occurrence across patients"
+             lead="Studies, specimen types, genes, treatments and sex, connected when recorded for the same patients. Link weight corresponds to the number of shared patients."
              reproduce={REPRODUCE}>
         <Network />
       </Panel>
 
-      <Panel title="Cohort characteristics" lead="As recorded on the Patient resources; values not recorded are shown in grey." reproduce={REPRODUCE}>
+      <Panel title="Cohort characteristics" lead="Values as recorded in Patient resources. Missing values are reported as not recorded." reproduce={REPRODUCE}>
         <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
           <div className="ex-stack-group">
             <Composition title="Sex" rows={C.sex} />
@@ -469,7 +469,7 @@ python3 explore/cholangiocarcinoma/derive.py`} />}>
         </SimpleGrid>
       </Panel>
 
-      <Panel title="Studies" lead={`ResearchSubject enrolments per study: ${fmt(PER_TYPE.ResearchSubject)} enrolments for ${fmt(D.patients)} patients. Cholangiocarcinoma need not be a study's primary diagnosis.`}
+      <Panel title="Study enrollment" lead={`${fmt(PER_TYPE.ResearchSubject)} ResearchSubject enrollments for ${fmt(D.patients)} patients across ${fmt(PER_TYPE.ResearchStudy)} studies. Cholangiocarcinoma is not necessarily the primary diagnosis of each study.`}
              reproduce={REPRODUCE}>
         <div className="viz-frame">
           {(D.studies as [string, number][]).map(([s, n]) => (
@@ -481,15 +481,15 @@ python3 explore/cholangiocarcinoma/derive.py`} />}>
         </div>
       </Panel>
 
-      <Panel title="Biospecimens and their lineage"
-             lead={`Specimen.parent links each derived specimen to the one it came from. Of ${fmt(PER_TYPE.Specimen)} specimens, ${fmt(D.specimens.by_depth[0].Tumor + D.specimens.by_depth[0].Normal)} have no parent; the rest sit one to three levels below a collected specimen.`}
+      <Panel title="Biospecimen composition and lineage"
+             lead={`${fmt(PER_TYPE.Specimen)} specimens: ${fmt(D.specimens.by_depth[0].Tumor + D.specimens.by_depth[0].Normal)} collected specimens and ${fmt(PER_TYPE.Specimen - D.specimens.by_depth[0].Tumor - D.specimens.by_depth[0].Normal)} derived specimens up to three derivation levels, linked through Specimen.parent.`}
              reproduce={REPRODUCE}>
         <SpecimenLineage />
         <Group gap="md">{D.specimens.by_type.map(([t, n]: [string, number], k: number) => <Group key={t} gap={4}><span className="viz-swatch" style={{ background: CAT[k] }} /><Text size="xs">{t} {fmt(n)}</Text></Group>)}</Group>
       </Panel>
 
       <Panel title="Molecular findings"
-             lead={`${fmt(D.molecular.variant_observations)} somatic-variant observations in ${D.molecular.patients} patients.`}
+             lead={`${fmt(D.molecular.variant_observations)} somatic variant observations in ${D.molecular.patients} patients.`}
              query={<Text size="sm">Observation code NCIT_C164934, components <code>hugo_symbol</code>, <code>variant_class</code> and <code>one_consequence</code>, retrieved per patient by the GraphDefinition.</Text>}
              reproduce={REPRODUCE}>
         <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
@@ -498,8 +498,8 @@ python3 explore/cholangiocarcinoma/derive.py`} />}>
         </SimpleGrid>
       </Panel>
 
-      <Panel title="Data available per patient"
-             lead="Patients grouped by which kinds of data the traversal found for them. Each column is one combination; dots mark the data present."
+      <Panel title="Data availability"
+             lead="Patients grouped by the combination of data types recorded for them. Each column represents one combination."
              reproduce={REPRODUCE}>
         <Availability />
       </Panel>

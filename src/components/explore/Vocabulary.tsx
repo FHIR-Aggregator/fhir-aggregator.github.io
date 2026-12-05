@@ -106,10 +106,10 @@ python3 explore/vocabulary/derive.py`} />
         <Text size="sm" c="dimmed">{fmt(hits.length)} matching data elements</Text>
       </Group>
 
-      <Panel title="Where the matches are"
+      <Panel title="Data elements by resource type and source"
                lead={axis === 'integration'
-                 ? 'Distinct data elements per resource type and source integration (the pipeline that loaded the study). Select a cell to filter.'
-                 : 'Distinct data elements per resource type and original repository. CDA studies are assigned the CRDC repositories they belong to; a study may belong to several. Select a cell to filter.'}>
+                 ? 'Distinct data elements per resource type and source integration (the pipeline through which each study was loaded).'
+                 : 'Distinct data elements per resource type and original repository. CDA studies are attributed to their CRDC repositories; a study may belong to more than one.'}>
           <div className="viz-scroll">
             <svg viewBox={`0 0 ${190 + columns.length * 62} ${70 + typeOrder.length * 24}`} style={{ minWidth: 190 + columns.length * 62, maxWidth: 190 + columns.length * 62 + 40 }} role="img" aria-label="Data elements by resource type and source">
               {columns.map((k, j) => (
@@ -138,7 +138,7 @@ python3 explore/vocabulary/derive.py`} />
         </Panel>
 
       <div className="ex-vocab-grid">
-        <Panel title="Data elements" lead="Ranked by the number of studies that record them. Select one for its studies and queries.">
+        <Panel title="Data elements" lead="Ranked by the number of studies recording each element.">
           <div className="ex-list-scroll">
             {hits.slice(0, 250).map((i) => {
               const c = concepts[i];
@@ -191,16 +191,16 @@ python3 explore/vocabulary/derive.py`} />
                 );
               })}
             </div>
-          <Text size="xs" c="dimmed" mt="xs">&ldquo;Open query&rdquo; runs the FHIR search on the server and shows its JSON response. The same search, as a template:</Text>
+          <Text size="xs" c="dimmed" mt="xs">&ldquo;Open query&rdquo; executes the FHIR search against the server and returns the JSON Bundle. The same search, as a template:</Text>
             <code className="ex-url">{P.server}{C.u.replace('{s}', '{study id}')}</code>
           </Paper>
         )}
-          {!C && <Text size="sm" c="dimmed" className="ex-drill-empty">Select a data element to see the studies that record it, how each study is identified, and the query behind every count.</Text>}
+          {!C && <Text size="sm" c="dimmed" className="ex-drill-empty">Select a data element to view the studies that record it, their identifiers and the corresponding queries.</Text>}
         </div>
       </div>
 
-      <Panel title="Across studies"
-             lead={`The ${Math.min(28, hits.length)} most widely recorded matching elements (rows) in every study that records them (columns, grouped by ${axis === 'integration' ? 'source integration' : 'original repository'}). Shade: resources carrying the value, on a log scale.`}
+      <Panel title="Data element availability across studies"
+             lead={`The ${Math.min(28, hits.length)} most widely recorded matching data elements (rows) across studies (columns), grouped by ${axis === 'integration' ? 'source integration' : 'original repository'}. Shading indicates the number of resources with each value (log scale).`}
              reproduce={reproduce}>
         {heat.rows.length ? (
           <div ref={heatBox} className="viz-scroll" style={{ position: 'relative' }} onMouseLeave={() => setTip(null)}>
