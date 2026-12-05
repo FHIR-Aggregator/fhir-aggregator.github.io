@@ -78,7 +78,7 @@ body {
 
 /* about */
 .hero { padding-top: 48px; }
-.hero-title { font-size: clamp(36px, 6vw, 60px) !important; line-height: 1.05 !important; letter-spacing: -0.03em; font-weight: 800 !important; }
+.hero-title { font-size: clamp(28px, 3.6vw, 40px) !important; line-height: 1.15 !important; letter-spacing: -0.02em; font-weight: 750 !important; }
 .hero-lead { font-size: clamp(17px, 2vw, 20px); color: var(--ink-2); max-width: 560px; line-height: 1.5; }
 .hero-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(4px); }
 .hero-stat { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
