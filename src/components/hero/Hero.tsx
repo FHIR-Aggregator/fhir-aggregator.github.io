@@ -41,6 +41,13 @@ const Hero = () => (
           Integrating Fast Healthcare Interoperability Resources (FHIR) from across the NIH Cloud Platform
           Interoperability Program.
         </Text>
+        <Text mt="md" size="sm" className="hero-body">
+          The NCPI FHIR-Aggregator simplifies the use and integration of large-scale, multimodal data into a standard
+          graph-based schema. It leverages Google&rsquo;s Cloud Healthcare API to host and serve the data, allowing for
+          effortless submission and querying of FHIR-transformed information. This unified framework creates a universal
+          language that not only streamlines patient information exchange but also makes it effortless to navigate and
+          analyze diverse data points - further enhancing both healthcare data exchange and research innovation.
+        </Text>
         <Group mt={28} gap="sm" className="hero-actions">
           <Button size="lg" radius="md" rightSection={<IconArrowRight size={18} />} component="a"
                   href="https://fhir-aggregator.readthedocs.io/en/latest/" target="_blank" rel="noopener noreferrer">
@@ -77,13 +84,6 @@ const Hero = () => (
       </Grid.Col>
     </Grid>
 
-    <Text mt={36} maw={760} className="hero-body">
-      The NCPI FHIR-Aggregator simplifies the use and integration of large-scale, multimodal data into a standard
-      graph-based schema. It leverages Google&rsquo;s Cloud Healthcare API to host and serve the data, allowing for
-      effortless submission and querying of FHIR-transformed information. This unified framework creates a universal
-      language that not only streamlines patient information exchange but also makes it effortless to navigate and
-      analyze diverse data points - further enhancing both healthcare data exchange and research innovation.
-    </Text>
   </Container>
 );
 

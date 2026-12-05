@@ -90,14 +90,15 @@ body {
 }
 
 /* footer */
-.site-footer { margin-top: 0; padding: 32px 0 0; background: rgba(250, 250, 249, 0.85); border-top: 1px solid var(--rule); }
+.site-tabs { min-height: 100vh; display: flex; flex-direction: column; }
+.site-tabs > [role='tabpanel'] { flex: 1; display: flex; flex-direction: column; }
+.site-footer { margin-top: auto; padding: 32px 0; background: rgba(250, 250, 249, 0.85); border-top: 1px solid var(--rule); }
 .site-footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px; }
 .site-footer-groups { display: flex; flex-wrap: wrap; gap: 48px; }
 .site-footer-col { min-width: 140px; }
 .site-footer-title { font-weight: 650; margin-bottom: 6px; }
 .site-footer-link { display: block; color: var(--ink-2); font-size: 14px; padding: 3px 0; }
 .site-footer-link:hover { text-decoration: underline; }
-.site-footer-copy { border-top: 1px solid var(--rule); margin-top: 24px; padding: 16px 0; }
 
 /* horizontal bars (html, so text stays full size on phones) */
 .hbar-row { display: grid; grid-template-columns: minmax(96px, 170px) 1fr; align-items: center; gap: 12px; padding: 5px 0; }

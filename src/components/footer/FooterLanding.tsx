@@ -52,9 +52,6 @@ export function FooterLanding() {
         </Group>
         <div className="site-footer-groups">{groups}</div>
       </Container>
-      <Container size="lg">
-        <Text c="dimmed" size="sm" className="site-footer-copy">© 2025 NCPI FHIR-Aggregator.</Text>
-      </Container>
     </footer>
   );
 }
