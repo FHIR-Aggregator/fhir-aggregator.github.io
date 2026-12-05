@@ -1,8 +1,5 @@
-import { IconBrandInstagram, IconBrandTwitter, IconBrandYoutube } from '@tabler/icons-react';
-import { ActionIcon, Container, Group, Text } from '@mantine/core';
-import { MantineLogo } from '@mantinex/mantine-logo';
+import { Container, Group, Text } from '@mantine/core';
 import { PiGraphDuotone } from "react-icons/pi";
-import classes from './FooterLanding.module.css';
 
 const data = [
   {
@@ -28,7 +25,7 @@ export function FooterLanding() {
     const links = group.links.map((link, index) => (
       <Text<'a'>
         key={index}
-        className={classes.link}
+        className="site-footer-link"
         component="a"
         href={link.link}
         target="_blank"
@@ -39,30 +36,24 @@ export function FooterLanding() {
     ));
 
     return (
-      <div className={classes.wrapper} key={group.title}>
-        <Text className={classes.title}>{group.title}</Text>
+      <div className="site-footer-col" key={group.title}>
+        <Text className="site-footer-title">{group.title}</Text>
         {links}
       </div>
     );
   });
 
   return (
-    <footer className={classes.footer}>
-      <Container className={classes.inner}>
-        <div className={classes.logo}>
-          <Group>
-            <PiGraphDuotone size={40} />
-            <Text fw={700} size="xl" className={classes.description}>
-              NCPI FHIR-Aggregator
-            </Text>
-          </Group>
-        </div>
-        <div className={classes.groups}>{groups}</div>
+    <footer className="site-footer">
+      <Container size="lg" className="site-footer-inner">
+        <Group gap="sm" wrap="nowrap">
+          <PiGraphDuotone size={32} />
+          <Text fw={700} size="lg">NCPI FHIR-Aggregator</Text>
+        </Group>
+        <div className="site-footer-groups">{groups}</div>
       </Container>
-      <Container className={classes.afterFooter}>
-        <Text c="dimmed" size="sm">
-          © 2025 NCPI FHIR-Aggregator.
-        </Text>
+      <Container size="lg">
+        <Text c="dimmed" size="sm" className="site-footer-copy">© 2025 NCPI FHIR-Aggregator.</Text>
       </Container>
     </footer>
   );

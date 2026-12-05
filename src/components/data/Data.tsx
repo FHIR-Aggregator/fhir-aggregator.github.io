@@ -37,7 +37,7 @@ function Tooltip({ tip }: { tip: { x: number; y: number; html: React.ReactNode }
 function Stat({ value, label, note }: { value: string; label: string; note?: string }) {
   return (
     <Paper withBorder radius="md" p="md">
-      <Text fz={30} fw={700} lh={1.15} className="stat-value">{value}</Text>
+      <Text fw={700} lh={1.15} className="stat-value">{value}</Text>
       <Text size="sm" fw={600}>{label}</Text>
       {note && <Text size="xs" c="dimmed">{note}</Text>}
     </Paper>
@@ -45,30 +45,19 @@ function Stat({ value, label, note }: { value: string; label: string; note?: str
 }
 
 function SourceBars() {
-  const [tip, setTip] = useState<{ x: number; y: number; html: React.ReactNode } | null>(null);
   const rows = SOURCES.map((s) => ({ s, n: sourceTotal(s) })).sort((a, b) => b.n - a.n);
   const max = rows[0].n;
-  const W = 720, labelW = 150, valueW = 70, rowH = 30, barH = 16;
-  const plotW = W - labelW - valueW;
   return (
-    <div className="viz-frame" onMouseLeave={() => setTip(null)}>
-      <svg viewBox={`0 0 ${W} ${rows.length * rowH + 8}`} style={{ maxWidth: W }} role="img" aria-label="Resources per source">
-        {rows.map(({ s, n }, i) => {
-          const y = i * rowH + 4;
-          const w = Math.max(2, (n / max) * plotW);
-          return (
-            <g key={s}
-               onMouseMove={(e) => setTip({ x: e.nativeEvent.offsetX, y: e.nativeEvent.offsetY,
-                 html: <><b>{s}</b><br />{fmt(n)} resources<br />{(100 * n / siteData.total).toFixed(1)}% of all</> })}>
-              <rect x={0} y={y - 2} width={W} height={rowH - 4} fill="transparent" />
-              <text x={labelW - 10} y={y + barH / 2 + 4} textAnchor="end" className="viz-label">{s}</text>
-              <rect x={labelW} y={y} width={w} height={barH} rx={4} fill={BAR} />
-              <text x={labelW + w + 8} y={y + barH / 2 + 4} className="viz-value">{fmt(n)}</text>
-            </g>
-          );
-        })}
-      </svg>
-      <Tooltip tip={tip} />
+    <div className="viz-frame" role="img" aria-label="Resources per source">
+      {rows.map(({ s, n }) => (
+        <div key={s} className="hbar-row" title={`${s}: ${fmt(n)} resources (${((100 * n) / siteData.total).toFixed(1)}% of all)`}>
+          <span className="hbar-label">{s}</span>
+          <span className="hbar-track">
+            <span className="hbar-bar" style={{ width: `max(3px, calc((100% - 84px) * ${n / max}))`, background: BAR }} />
+            <span className="hbar-value">{fmt(n)}</span>
+          </span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -80,7 +69,7 @@ function SourceTypeMatrix() {
   const H = headH + TYPE_ORDER.length * cellH;
   return (
     <div className="viz-frame viz-scroll" onMouseLeave={() => setTip(null)}>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 640, maxWidth: W }} role="img"
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: W, maxWidth: W }} role="img"
            aria-label="Resources by source and resource type">
         {SOURCES.map((s, j) => (
           <text key={s} transform={`translate(${labelW + j * cellW + cellW / 2}, ${headH - 10}) rotate(-35)`}
@@ -184,7 +173,7 @@ export default function Data() {
         <SegmentedControl size="xs" value={view} onChange={setView}
                           data={[{ label: 'Chart', value: 'chart' }, { label: 'Table', value: 'table' }]} />
       </Group>
-      <Text size="sm" c="dimmed" mt={4}>Resources by type and source. Hover a cell for the exact count.</Text>
+      <Text size="sm" c="dimmed" mt={4}>Resources by type and source. Hover or tap a cell for the exact count.<span className="only-phone"> Swipe sideways to see every source.</span></Text>
       {view === 'chart' ? <SourceTypeMatrix /> : <CountsTable />}
 
       <Text size="xs" c="dimmed" mt="xl" maw={760}>

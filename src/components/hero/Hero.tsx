@@ -1,92 +1,90 @@
-import { Button, Container, Group, List, Text, ThemeIcon, Title, Tooltip } from '@mantine/core';
-import { IconCheck, IconCircleCheck, IconProgressAlert } from '@tabler/icons-react';
-import classes from '@/pages/HeroBullets.module.css';
-import { RiGithubFill } from "react-icons/ri";
-import { BsDatabaseDown } from "react-icons/bs";
+import { Badge, Button, Container, Grid, Group, Paper, SimpleGrid, Stack, Text, ThemeIcon, Title, Tooltip } from '@mantine/core';
+import { IconArrowRight, IconCheck, IconProgressCheck } from '@tabler/icons-react';
+import { RiGithubFill } from 'react-icons/ri';
+import { BsDatabaseDown } from 'react-icons/bs';
+import siteData from '@/data/site-data.json';
 
+const BY_TYPE = siteData.byType as Record<string, number>;
+const nSources = Object.keys(siteData.bySource).filter((s) => s !== 'Aggregator vocabulary').length;
+const compact = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : `${n}`);
 
-function inProgress() {
+const SOURCES: { name: string; done: boolean }[] = [
+  { name: 'Genomic Data Commons (GDC)', done: true },
+  { name: 'Cancer Data Aggregator (CDA)', done: true },
+  { name: 'Human Tumor Atlas Network (HTAN)', done: true },
+  { name: 'Cellosaurus', done: true },
+  { name: '1000 Genomes', done: true },
+  { name: 'International Cancer Genome Consortium (ICGC-ARGO)', done: false },
+  { name: 'Genotype-Tissue Expression Portal (GTEx)', done: false },
+];
+
+const BULK =
+  'https://console.cloud.google.com/storage/browser/fhir-aggregator-public;tab=objects?forceOnBucketsSortingFiltering=true&hl=en&invt=AbuJTA&project=ncpi-rti-p01-007-ohsu&prefix=&forceOnObjectsSortingFiltering=false';
+
+function StatusIcon({ done }: { done: boolean }) {
   return (
-    <Tooltip label="In progress" withArrow>
-      <ThemeIcon color="yellow" size={20} radius="xl">
-        <IconProgressAlert size={12} stroke={1.5} />
+    <Tooltip label={done ? 'Completed' : 'Advanced progress'} withArrow>
+      <ThemeIcon size={20} radius="xl" color={done ? 'blue' : 'teal'} variant={done ? 'filled' : 'light'}>
+        {done ? <IconCheck size={12} stroke={2} /> : <IconProgressCheck size={13} stroke={1.8} />}
       </ThemeIcon>
     </Tooltip>
   );
 }
 
-function advanced() {
-  return (
-    <Tooltip label="Advanced progress" withArrow>
-      <ThemeIcon color="green" size={20} radius="xl">
-        <IconCircleCheck size={12} stroke={1.5} />
-      </ThemeIcon>
-    </Tooltip>
-  );
-}
+const Hero = () => (
+  <Container size="lg" className="page hero">
+    <Grid gutter={{ base: 32, md: 56 }} align="center">
+      <Grid.Col span={{ base: 12, md: 7 }}>
+        <Badge variant="light" size="lg" radius="sm" className="hero-badge">NIH Cloud Platform Interoperability (NCPI)</Badge>
+        <Title className="hero-title" mt="md">FHIR-Aggregator</Title>
+        <Text className="hero-lead" mt="md">
+          Integrating Fast Healthcare Interoperability Resources (FHIR) from across the NIH Cloud Platform
+          Interoperability Program.
+        </Text>
+        <Group mt={32} gap="sm" className="hero-actions">
+          <Button size="lg" radius="md" rightSection={<IconArrowRight size={18} />} component="a"
+                  href="https://fhir-aggregator.readthedocs.io/en/latest/" target="_blank" rel="noopener noreferrer">
+            Get started
+          </Button>
+          <Button size="lg" radius="md" variant="default" leftSection={<RiGithubFill size={20} />} component="a"
+                  href="https://github.com/fhir-aggregator" target="_blank" rel="noopener noreferrer">
+            Source code
+          </Button>
+          <Button size="lg" radius="md" variant="default" leftSection={<BsDatabaseDown size={18} />} component="a"
+                  href={BULK} target="_blank" rel="noopener noreferrer">
+            Bulk download
+          </Button>
+        </Group>
+      </Grid.Col>
 
-function completed() {
-  return (
-    <Tooltip label="Completed" withArrow>
-      <ThemeIcon size={20} radius="xl">
-        <IconCheck size={12} stroke={1.5} />
-      </ThemeIcon>
-    </Tooltip>
-  );
-}
+      <Grid.Col span={{ base: 12, md: 5 }}>
+        <Paper withBorder radius="lg" p={{ base: 'md', sm: 'xl' }} className="hero-card">
+          <SimpleGrid cols={3} spacing="xs">
+            <div><Text className="hero-stat">{compact(siteData.total)}</Text><Text size="xs" c="dimmed">FHIR resources</Text></div>
+            <div><Text className="hero-stat">{BY_TYPE.ResearchStudy}</Text><Text size="xs" c="dimmed">studies</Text></div>
+            <div><Text className="hero-stat">{nSources}</Text><Text size="xs" c="dimmed">sources</Text></div>
+          </SimpleGrid>
+          <Stack gap={10} mt="lg">
+            {SOURCES.map((s) => (
+              <Group key={s.name} gap="sm" wrap="nowrap">
+                <StatusIcon done={s.done} />
+                <Text size="sm" fw={s.done ? 600 : 400}>{s.name}</Text>
+              </Group>
+            ))}
+          </Stack>
+          <Text size="xs" c="dimmed" mt="lg">Data loaded August 2025</Text>
+        </Paper>
+      </Grid.Col>
+    </Grid>
 
-const Hero = () => {
-  return (
-    <Container size="md">
-      <div className={classes.inner}>
-        <div className={classes.content}>
-          <Title className={classes.title}>
-            NCPI FHIR-Aggregator
-          </Title>
-          <div>
-            <Text c="dimmed" mt="md">
-              Integrating Fast Healthcare Interoperability Resources (FHIR) from across the NIH Cloud Platform Interoperability Program.
-            </Text>
-            <br />
-          </div>
-          <div>
-            <Text>
-              The NCPI FHIR-Aggregator simplifies the use and integration of large-scale, multimodal data into a standard graph-based schema. It leverages Google’s Cloud Healthcare API to host and serve the data, allowing for effortless submission and querying of FHIR-transformed information. This unified framework creates a universal language that not only streamlines patient information exchange but also makes it effortless to navigate and analyze diverse data points - further enhancing both healthcare data exchange and research innovation.
-            </Text>
-          </div>
-          <Text mt="md" size="sm" c="dimmed">
-            Data loaded August 2025 · 6.8 million FHIR resources
-          </Text>
-          <List
-            mt={30}
-            spacing="sm"
-            size="sm"
-            icon={completed()}
-          >
-            <List.Item><b>Genomic Data Commons (GDC)</b></List.Item>
-            <List.Item><b>Cancer Data Aggregator (CDA)</b></List.Item>
-            <List.Item><b>Human Tumor Atlas Network (HTAN)</b></List.Item>
-            <List.Item><b>Cellosaurus</b></List.Item>
-            <List.Item><b>1000 Genomes</b></List.Item>
-            <List.Item icon={advanced()}>International Cancer Genome Consortium (ICGC-ARGO)</List.Item>
-            <List.Item icon={advanced()}>Genotype-Tissue Expression Portal (GTEx)</List.Item>
-
-          </List>
-          <Group mt={30}>
-            <Button radius="xl" size="md" className={classes.control} component="a" target="_blank" rel="noopener noreferrer" href="https://fhir-aggregator.readthedocs.io/en/latest/">
-              Get started
-            </Button>
-            <Button leftSection={<RiGithubFill size={30} />} variant="default" radius="xl" size="md" className={classes.control} component="a" target="_blank" rel="noopener noreferrer" href="https://github.com/fhir-aggregator">
-              Source code
-            </Button>
-            <Button leftSection={<BsDatabaseDown size={25} />} variant="default" radius="xl" size="md" className={classes.control} component="a" target="_blank" rel="noopener noreferrer" href="https://console.cloud.google.com/storage/browser/fhir-aggregator-public;tab=objects?forceOnBucketsSortingFiltering=true&hl=en&invt=AbuJTA&project=ncpi-rti-p01-007-ohsu&prefix=&forceOnObjectsSortingFiltering=false">
-              Bulk Download
-            </Button>
-          </Group>
-        </div>
-      </div>
-    </Container>
-  );
-};
+    <Text mt={56} maw={760} className="hero-body">
+      The NCPI FHIR-Aggregator simplifies the use and integration of large-scale, multimodal data into a standard
+      graph-based schema. It leverages Google&rsquo;s Cloud Healthcare API to host and serve the data, allowing for
+      effortless submission and querying of FHIR-transformed information. This unified framework creates a universal
+      language that not only streamlines patient information exchange but also makes it effortless to navigate and
+      analyze diverse data points - further enhancing both healthcare data exchange and research innovation.
+    </Text>
+  </Container>
+);
 
 export default Hero;
