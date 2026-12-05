@@ -1,0 +1,22 @@
+description: "(FHIR-Aggregator Explore) Every participant of a GDC project and their data files, as counted in the manuscript. fq run tcga-chol.graph.yaml '/ResearchStudy?identifier=https://gdc.cancer.gov/project|TCGA-CHOL'"
+id: gdc-project-files
+name: GDCProjectFiles
+resourceType: GraphDefinition
+status: active
+
+link:
+
+- params: 'study={ref}&_count=1000'
+  sourceId: ResearchStudy
+  targetId: ResearchSubject
+  path: ResearchStudy.id
+
+- params: '_id={ref}'
+  sourceId: ResearchSubject
+  targetId: Patient
+  path: ResearchSubject.individual.reference
+
+- params: 'subject={ref}&_count=1000'
+  sourceId: Patient
+  targetId: DocumentReference
+  path: Patient.id

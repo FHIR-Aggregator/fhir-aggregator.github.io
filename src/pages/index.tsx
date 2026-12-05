@@ -5,6 +5,9 @@ import Tools from '@/components/tools/Tools';
 import NoteBook from '@/components/notebook/NoteBook';
 import Data from '@/components/data/Data';
 import Schema from '@/components/schema/Schema';
+import dynamic from 'next/dynamic';
+
+const Explore = dynamic(() => import('@/components/explore/Explore'), { ssr: false });
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
@@ -39,16 +42,16 @@ export default function Home() {
           </div>
           <Tabs.List>
             <Tabs.Tab value="about">About</Tabs.Tab>
-            <Tabs.Tab value="schema">Schema</Tabs.Tab>
-            <Tabs.Tab value="data">Data</Tabs.Tab>
-            <Tabs.Tab value="tools">Tools</Tabs.Tab>
+            <Tabs.Tab value="data">Data Inventory</Tabs.Tab>
+            <Tabs.Tab value="schema">Data Model</Tabs.Tab>
+            <Tabs.Tab value="tools">Query Tools</Tabs.Tab>
+            <Tabs.Tab value="explore">Explore</Tabs.Tab>
           </Tabs.List>
         </div>
       </header>
 
       <Tabs.Panel value="about">
         <Hero/>
-        <FooterLanding/>
       </Tabs.Panel>
 
       <Tabs.Panel value="schema">
@@ -63,6 +66,10 @@ export default function Home() {
         <Tools/>
         <NoteBook/>
       </Tabs.Panel>
+      <Tabs.Panel value="explore">
+        <Explore />
+      </Tabs.Panel>
+      <FooterLanding/>
     </Tabs>
   );
 }

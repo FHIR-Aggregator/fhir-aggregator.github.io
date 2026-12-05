@@ -4,52 +4,42 @@ const data = [
   {
     title: 'Project',
     links: [
-      { label: 'Google Healthcare API', link: 'https://github.com/FHIR-Aggregator/healthcare-api?tab=readme-ov-file' },
-      { label: 'FHIR Query', link: 'https://github.com/FHIR-Aggregator/fhir-query' },
-      { label: 'Releases', link: 'https://github.com/orgs/FHIR-Aggregator/projects' },
+      { label: 'GitHub Repository', link: 'https://github.com/FHIR-Aggregator' },
+      { label: 'FHIR Query', link: 'https://github.com/FHIR-Aggregator/fhir-aggregator-client' },
+      { label: 'Releases', link: 'https://github.com/FHIR-Aggregator/fhir-aggregator-client/releases' },
+      { label: 'Report an issue', link: 'https://github.com/FHIR-Aggregator/fhir-aggregator-client/issues' },
     ],
   },
   {
-    title: 'Community',
+    title: 'Resources',
     links: [
+      { label: 'HL7 FHIR', link: 'https://hl7.org/fhir/R4/' },
+      { label: 'Google Cloud Healthcare API', link: 'https://cloud.google.com/healthcare-api' },
       { label: 'NIH-NCPI', link: 'https://github.com/NIH-NCPI/ncpi-fhir-ig-2' },
-      { label: 'dbGap', link: 'https://github.com/ncbi/DbGaP-FHIR-API-Docs/blob/production/quickstart.md' },
-      { label: 'GitHub discussions', link: 'https://github.com/NIH-NCPI/ncpi-fhir-ig-2/issues' },
     ],
   },
 ];
 
 export function FooterLanding() {
-  const groups = data.map((group) => {
-    const links = group.links.map((link, index) => (
-      <Text<'a'>
-        key={index}
-        className="site-footer-link"
-        component="a"
-        href={link.link}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {link.label}
-      </Text>
-    ));
-
-    return (
-      <div className="site-footer-col" key={group.title}>
-        <Text className="site-footer-title">{group.title}</Text>
-        {links}
-      </div>
-    );
-  });
-
   return (
     <footer className="site-footer">
       <Container size="lg" className="site-footer-inner">
-        <Group gap="sm" wrap="nowrap">
-          <img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/logo.svg`} alt="" width={32} height={32} />
-          <Text fw={700} size="lg">NCPI FHIR-Aggregator</Text>
-        </Group>
-        <div className="site-footer-groups">{groups}</div>
+        <div>
+          <Text className="site-footer-name">NCPI FHIR-Aggregator</Text>
+          <Text className="site-footer-sub">NIH Cloud Platform Interoperability</Text>
+        </div>
+        <div className="site-footer-groups">
+          {data.map((group) => (
+            <Group key={group.title} gap={18} wrap="wrap" className="site-footer-row">
+              <Text className="site-footer-title">{group.title}</Text>
+              {group.links.map((link) => (
+                <Text<'a'> key={link.label} className="site-footer-link" component="a" href={link.link} target="_blank" rel="noopener noreferrer">
+                  {link.label}
+                </Text>
+              ))}
+            </Group>
+          ))}
+        </div>
       </Container>
     </footer>
   );

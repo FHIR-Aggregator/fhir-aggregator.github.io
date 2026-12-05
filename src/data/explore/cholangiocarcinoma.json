@@ -1,0 +1,3446 @@
+{
+ "provenance": {
+  "server": "https://google-fhir.fhir-aggregator.org",
+  "server_fhir_version": "4.0.1",
+  "server_software": null,
+  "graph_definition": "cholangiocarcinoma-graph",
+  "graph_definition_file": "CDACholangiocarcinomaGraph.yaml",
+  "graph_definition_sha256": "f64af05443799f04d8f00ab2f1a9cc5829d88afdaf4a15e93bd29ba1fbe9a7d1",
+  "seed_query": "/Condition?code:code=70179006",
+  "command": "fq run cholangiocarcinoma-graph '/Condition?code:code=70179006'",
+  "fq_version": "fq, version 0.3.0.post22",
+  "client_commit": "d8a896c4938046d4d26c47dc0a4918c46f38ea34",
+  "client_tree_clean": true,
+  "retrieval_started": "2026-12-05T01:33:35Z",
+  "retrieval_finished": "2026-12-05T01:34:28Z",
+  "database_sha256": "347b46f31aee61fbaf4a720cfc5766bbffdc8e71418792e5a12edf95f5534936",
+  "resources_retrieved": 13627,
+  "per_type": {
+   "Observation": 9195,
+   "Specimen": 3175,
+   "ResearchSubject": 411,
+   "Condition": 389,
+   "Patient": 354,
+   "MedicationAdministration": 85,
+   "ResearchStudy": 18
+  }
+ },
+ "derivation": {
+  "script": "explore/cholangiocarcinoma/derive.py",
+  "run": "20261205T013335Z"
+ },
+ "cohort": {
+  "seed": {
+   "system": "http://snomed.info/sct",
+   "code": "70179006",
+   "display": "Cholangiocarcinoma"
+  },
+  "seed_url": "https://google-fhir.fhir-aggregator.org/Condition?code:code=70179006",
+  "hops": [
+   {
+    "source": "Condition",
+    "target": "Patient",
+    "params": "_id={ref}"
+   },
+   {
+    "source": "Patient",
+    "target": "ResearchSubject",
+    "params": "individual={ref}&_include=ResearchSubject:study"
+   },
+   {
+    "source": "ResearchSubject",
+    "target": "ResearchStudy",
+    "params": null
+   },
+   {
+    "source": "Patient",
+    "target": "Group",
+    "params": "member={ref}"
+   },
+   {
+    "source": "Patient",
+    "target": "Specimen",
+    "params": "subject={ref}"
+   },
+   {
+    "source": "Patient",
+    "target": "Observation",
+    "params": "subject={ref}&code=NCIT_C156418,NCIT_C156419,NCIT_C164934&_count=1000&_total=accurate"
+   },
+   {
+    "source": "Patient",
+    "target": "Procedure",
+    "params": "subject={ref}"
+   },
+   {
+    "source": "Specimen",
+    "target": "ServiceRequest",
+    "params": "specimen={ref}"
+   },
+   {
+    "source": "Patient",
+    "target": "DocumentReference",
+    "params": "subject={ref}&_count=1000&_total=accurate"
+   },
+   {
+    "source": "Patient",
+    "target": "Group",
+    "params": "member={ref}&_count=1000&_total=accurate"
+   },
+   {
+    "source": "ResearchStudy",
+    "target": "DocumentReference",
+    "params": "subject={ref}&_count=1000&_total=accurate"
+   },
+   {
+    "source": "Patient",
+    "target": "ImagingStudy",
+    "params": "subject={ref}&_count=1000&_total=accurate"
+   },
+   {
+    "source": "Patient",
+    "target": "MedicationAdministration",
+    "params": "subject={ref}&_count=1000&_total=accurate"
+   },
+   {
+    "source": "Patient",
+    "target": "Encounter",
+    "params": "subject={ref}&_count=1000&_total=accurate"
+   }
+  ]
+ },
+ "per_type": {
+  "Observation": 9195,
+  "Specimen": 3175,
+  "ResearchSubject": 411,
+  "Condition": 389,
+  "Patient": 354,
+  "MedicationAdministration": 85,
+  "ResearchStudy": 18
+ },
+ "total": 13627,
+ "patients": 354,
+ "entities": [
+  {
+   "kind": "study",
+   "label": "FM-AD",
+   "patients": 272
+  },
+  {
+   "kind": "study",
+   "label": "tcga_chol",
+   "patients": 48
+  },
+  {
+   "kind": "study",
+   "label": "tcga_lihc",
+   "patients": 7
+  },
+  {
+   "kind": "study",
+   "label": "MATCH-Z1A",
+   "patients": 4
+  },
+  {
+   "kind": "study",
+   "label": "MATCH-I",
+   "patients": 3
+  },
+  {
+   "kind": "study",
+   "label": "MATCH-U",
+   "patients": 3
+  },
+  {
+   "kind": "study",
+   "label": "EXCEPTIONAL_RESPONDERS-ER",
+   "patients": 2
+  },
+  {
+   "kind": "study",
+   "label": "MATCH-B",
+   "patients": 2
+  },
+  {
+   "kind": "study",
+   "label": "MATCH-H",
+   "patients": 2
+  },
+  {
+   "kind": "study",
+   "label": "MATCH-W",
+   "patients": 2
+  },
+  {
+   "kind": "study",
+   "label": "MATCH-Z1D",
+   "patients": 2
+  },
+  {
+   "kind": "study",
+   "label": "HCMI-CMDC",
+   "patients": 1
+  },
+  {
+   "kind": "study",
+   "label": "MATCH-C1",
+   "patients": 1
+  },
+  {
+   "kind": "study",
+   "label": "MATCH-P",
+   "patients": 1
+  },
+  {
+   "kind": "study",
+   "label": "MATCH-Q",
+   "patients": 1
+  },
+  {
+   "kind": "study",
+   "label": "MATCH-S1",
+   "patients": 1
+  },
+  {
+   "kind": "study",
+   "label": "phs002431",
+   "patients": 1
+  },
+  {
+   "kind": "study",
+   "label": "tcga_uvm",
+   "patients": 1
+  },
+  {
+   "kind": "specimen",
+   "label": "Tumor specimen",
+   "patients": 354
+  },
+  {
+   "kind": "specimen",
+   "label": "Normal specimen",
+   "patients": 75
+  },
+  {
+   "kind": "gene",
+   "label": "PBRM1",
+   "patients": 11
+  },
+  {
+   "kind": "gene",
+   "label": "BAP1",
+   "patients": 10
+  },
+  {
+   "kind": "gene",
+   "label": "ARID1A",
+   "patients": 9
+  },
+  {
+   "kind": "gene",
+   "label": "TP53",
+   "patients": 8
+  },
+  {
+   "kind": "gene",
+   "label": "IDH1",
+   "patients": 6
+  },
+  {
+   "kind": "gene",
+   "label": "FGFR2",
+   "patients": 5
+  },
+  {
+   "kind": "gene",
+   "label": "KMT2C",
+   "patients": 5
+  },
+  {
+   "kind": "gene",
+   "label": "KRAS",
+   "patients": 5
+  },
+  {
+   "kind": "gene",
+   "label": "ELF3",
+   "patients": 4
+  },
+  {
+   "kind": "gene",
+   "label": "IDH2",
+   "patients": 3
+  },
+  {
+   "kind": "gene",
+   "label": "NF1",
+   "patients": 3
+  },
+  {
+   "kind": "gene",
+   "label": "PIK3CA",
+   "patients": 3
+  },
+  {
+   "kind": "gene",
+   "label": "CDKN2A",
+   "patients": 2
+  },
+  {
+   "kind": "gene",
+   "label": "ERBB2",
+   "patients": 2
+  },
+  {
+   "kind": "gene",
+   "label": "KMT2D",
+   "patients": 2
+  },
+  {
+   "kind": "gene",
+   "label": "PTEN",
+   "patients": 2
+  },
+  {
+   "kind": "gene",
+   "label": "ARID2",
+   "patients": 1
+  },
+  {
+   "kind": "gene",
+   "label": "BRAF",
+   "patients": 1
+  },
+  {
+   "kind": "gene",
+   "label": "SMAD4",
+   "patients": 1
+  },
+  {
+   "kind": "treatment",
+   "label": "Gemcitabine",
+   "patients": 14
+  },
+  {
+   "kind": "treatment",
+   "label": "Cisplatin",
+   "patients": 8
+  },
+  {
+   "kind": "treatment",
+   "label": "Capecitabine",
+   "patients": 1
+  },
+  {
+   "kind": "treatment",
+   "label": "Carboplatin",
+   "patients": 1
+  },
+  {
+   "kind": "treatment",
+   "label": "Mitomycin",
+   "patients": 1
+  },
+  {
+   "kind": "treatment",
+   "label": "Oxaliplatin",
+   "patients": 1
+  },
+  {
+   "kind": "treatment",
+   "label": "Sorafenib",
+   "patients": 1
+  },
+  {
+   "kind": "treatment",
+   "label": "Temsirolimus",
+   "patients": 1
+  },
+  {
+   "kind": "sex",
+   "label": "Female",
+   "patients": 191
+  },
+  {
+   "kind": "sex",
+   "label": "Male",
+   "patients": 163
+  }
+ ],
+ "links": [
+  [
+   0,
+   18,
+   272
+  ],
+  [
+   0,
+   47,
+   146
+  ],
+  [
+   0,
+   48,
+   126
+  ],
+  [
+   1,
+   18,
+   48
+  ],
+  [
+   1,
+   19,
+   48
+  ],
+  [
+   1,
+   20,
+   11
+  ],
+  [
+   1,
+   21,
+   8
+  ],
+  [
+   1,
+   22,
+   8
+  ],
+  [
+   1,
+   23,
+   5
+  ],
+  [
+   1,
+   24,
+   6
+  ],
+  [
+   1,
+   25,
+   5
+  ],
+  [
+   1,
+   26,
+   4
+  ],
+  [
+   1,
+   27,
+   4
+  ],
+  [
+   1,
+   28,
+   4
+  ],
+  [
+   1,
+   29,
+   3
+  ],
+  [
+   1,
+   30,
+   2
+  ],
+  [
+   1,
+   31,
+   3
+  ],
+  [
+   1,
+   32,
+   2
+  ],
+  [
+   1,
+   33,
+   2
+  ],
+  [
+   1,
+   34,
+   2
+  ],
+  [
+   1,
+   35,
+   1
+  ],
+  [
+   1,
+   37,
+   1
+  ],
+  [
+   1,
+   39,
+   9
+  ],
+  [
+   1,
+   40,
+   4
+  ],
+  [
+   1,
+   41,
+   1
+  ],
+  [
+   1,
+   47,
+   27
+  ],
+  [
+   1,
+   48,
+   21
+  ],
+  [
+   2,
+   18,
+   7
+  ],
+  [
+   2,
+   19,
+   7
+  ],
+  [
+   2,
+   21,
+   1
+  ],
+  [
+   2,
+   23,
+   2
+  ],
+  [
+   2,
+   27,
+   1
+  ],
+  [
+   2,
+   30,
+   1
+  ],
+  [
+   2,
+   39,
+   2
+  ],
+  [
+   2,
+   40,
+   2
+  ],
+  [
+   2,
+   43,
+   1
+  ],
+  [
+   2,
+   45,
+   1
+  ],
+  [
+   2,
+   46,
+   1
+  ],
+  [
+   2,
+   47,
+   2
+  ],
+  [
+   2,
+   48,
+   5
+  ],
+  [
+   3,
+   18,
+   4
+  ],
+  [
+   3,
+   19,
+   3
+  ],
+  [
+   3,
+   47,
+   1
+  ],
+  [
+   3,
+   48,
+   3
+  ],
+  [
+   4,
+   18,
+   3
+  ],
+  [
+   4,
+   19,
+   3
+  ],
+  [
+   4,
+   47,
+   3
+  ],
+  [
+   5,
+   18,
+   3
+  ],
+  [
+   5,
+   19,
+   2
+  ],
+  [
+   5,
+   47,
+   3
+  ],
+  [
+   6,
+   18,
+   2
+  ],
+  [
+   6,
+   39,
+   2
+  ],
+  [
+   6,
+   40,
+   2
+  ],
+  [
+   6,
+   42,
+   1
+  ],
+  [
+   6,
+   48,
+   2
+  ],
+  [
+   7,
+   18,
+   2
+  ],
+  [
+   7,
+   19,
+   2
+  ],
+  [
+   7,
+   47,
+   1
+  ],
+  [
+   7,
+   48,
+   1
+  ],
+  [
+   8,
+   18,
+   2
+  ],
+  [
+   8,
+   19,
+   1
+  ],
+  [
+   8,
+   47,
+   1
+  ],
+  [
+   8,
+   48,
+   1
+  ],
+  [
+   9,
+   18,
+   2
+  ],
+  [
+   9,
+   19,
+   1
+  ],
+  [
+   9,
+   47,
+   1
+  ],
+  [
+   9,
+   48,
+   1
+  ],
+  [
+   10,
+   18,
+   2
+  ],
+  [
+   10,
+   19,
+   2
+  ],
+  [
+   10,
+   47,
+   1
+  ],
+  [
+   10,
+   48,
+   1
+  ],
+  [
+   11,
+   18,
+   1
+  ],
+  [
+   11,
+   19,
+   1
+  ],
+  [
+   11,
+   22,
+   1
+  ],
+  [
+   11,
+   23,
+   1
+  ],
+  [
+   11,
+   26,
+   1
+  ],
+  [
+   11,
+   35,
+   1
+  ],
+  [
+   11,
+   36,
+   1
+  ],
+  [
+   11,
+   38,
+   1
+  ],
+  [
+   11,
+   39,
+   1
+  ],
+  [
+   11,
+   44,
+   1
+  ],
+  [
+   11,
+   47,
+   1
+  ],
+  [
+   12,
+   18,
+   1
+  ],
+  [
+   12,
+   19,
+   1
+  ],
+  [
+   12,
+   48,
+   1
+  ],
+  [
+   13,
+   18,
+   1
+  ],
+  [
+   13,
+   19,
+   1
+  ],
+  [
+   13,
+   47,
+   1
+  ],
+  [
+   14,
+   18,
+   1
+  ],
+  [
+   14,
+   19,
+   1
+  ],
+  [
+   14,
+   48,
+   1
+  ],
+  [
+   15,
+   18,
+   1
+  ],
+  [
+   15,
+   47,
+   1
+  ],
+  [
+   16,
+   18,
+   1
+  ],
+  [
+   16,
+   19,
+   1
+  ],
+  [
+   16,
+   47,
+   1
+  ],
+  [
+   17,
+   18,
+   1
+  ],
+  [
+   17,
+   19,
+   1
+  ],
+  [
+   17,
+   21,
+   1
+  ],
+  [
+   17,
+   47,
+   1
+  ],
+  [
+   18,
+   20,
+   11
+  ],
+  [
+   18,
+   21,
+   10
+  ],
+  [
+   18,
+   22,
+   9
+  ],
+  [
+   18,
+   23,
+   8
+  ],
+  [
+   18,
+   24,
+   6
+  ],
+  [
+   18,
+   25,
+   5
+  ],
+  [
+   18,
+   26,
+   5
+  ],
+  [
+   18,
+   27,
+   5
+  ],
+  [
+   18,
+   28,
+   4
+  ],
+  [
+   18,
+   29,
+   3
+  ],
+  [
+   18,
+   30,
+   3
+  ],
+  [
+   18,
+   31,
+   3
+  ],
+  [
+   18,
+   32,
+   2
+  ],
+  [
+   18,
+   33,
+   2
+  ],
+  [
+   18,
+   34,
+   2
+  ],
+  [
+   18,
+   35,
+   2
+  ],
+  [
+   18,
+   36,
+   1
+  ],
+  [
+   18,
+   37,
+   1
+  ],
+  [
+   18,
+   38,
+   1
+  ],
+  [
+   18,
+   39,
+   14
+  ],
+  [
+   18,
+   40,
+   8
+  ],
+  [
+   18,
+   41,
+   1
+  ],
+  [
+   18,
+   42,
+   1
+  ],
+  [
+   18,
+   43,
+   1
+  ],
+  [
+   18,
+   44,
+   1
+  ],
+  [
+   18,
+   45,
+   1
+  ],
+  [
+   18,
+   46,
+   1
+  ],
+  [
+   18,
+   47,
+   191
+  ],
+  [
+   18,
+   48,
+   163
+  ],
+  [
+   19,
+   20,
+   11
+  ],
+  [
+   19,
+   21,
+   10
+  ],
+  [
+   19,
+   22,
+   9
+  ],
+  [
+   19,
+   23,
+   8
+  ],
+  [
+   19,
+   24,
+   6
+  ],
+  [
+   19,
+   25,
+   5
+  ],
+  [
+   19,
+   26,
+   5
+  ],
+  [
+   19,
+   27,
+   5
+  ],
+  [
+   19,
+   28,
+   4
+  ],
+  [
+   19,
+   29,
+   3
+  ],
+  [
+   19,
+   30,
+   3
+  ],
+  [
+   19,
+   31,
+   3
+  ],
+  [
+   19,
+   32,
+   2
+  ],
+  [
+   19,
+   33,
+   2
+  ],
+  [
+   19,
+   34,
+   2
+  ],
+  [
+   19,
+   35,
+   2
+  ],
+  [
+   19,
+   36,
+   1
+  ],
+  [
+   19,
+   37,
+   1
+  ],
+  [
+   19,
+   38,
+   1
+  ],
+  [
+   19,
+   39,
+   12
+  ],
+  [
+   19,
+   40,
+   6
+  ],
+  [
+   19,
+   41,
+   1
+  ],
+  [
+   19,
+   43,
+   1
+  ],
+  [
+   19,
+   44,
+   1
+  ],
+  [
+   19,
+   45,
+   1
+  ],
+  [
+   19,
+   46,
+   1
+  ],
+  [
+   19,
+   47,
+   41
+  ],
+  [
+   19,
+   48,
+   34
+  ],
+  [
+   20,
+   39,
+   1
+  ],
+  [
+   20,
+   47,
+   5
+  ],
+  [
+   20,
+   48,
+   6
+  ],
+  [
+   21,
+   39,
+   2
+  ],
+  [
+   21,
+   47,
+   7
+  ],
+  [
+   21,
+   48,
+   3
+  ],
+  [
+   22,
+   39,
+   2
+  ],
+  [
+   22,
+   44,
+   1
+  ],
+  [
+   22,
+   47,
+   4
+  ],
+  [
+   22,
+   48,
+   5
+  ],
+  [
+   23,
+   39,
+   2
+  ],
+  [
+   23,
+   40,
+   1
+  ],
+  [
+   23,
+   44,
+   1
+  ],
+  [
+   23,
+   47,
+   4
+  ],
+  [
+   23,
+   48,
+   4
+  ],
+  [
+   24,
+   39,
+   1
+  ],
+  [
+   24,
+   41,
+   1
+  ],
+  [
+   24,
+   47,
+   3
+  ],
+  [
+   24,
+   48,
+   3
+  ],
+  [
+   25,
+   39,
+   1
+  ],
+  [
+   25,
+   41,
+   1
+  ],
+  [
+   25,
+   47,
+   3
+  ],
+  [
+   25,
+   48,
+   2
+  ],
+  [
+   26,
+   39,
+   1
+  ],
+  [
+   26,
+   44,
+   1
+  ],
+  [
+   26,
+   47,
+   3
+  ],
+  [
+   26,
+   48,
+   2
+  ],
+  [
+   27,
+   47,
+   1
+  ],
+  [
+   27,
+   48,
+   4
+  ],
+  [
+   28,
+   47,
+   2
+  ],
+  [
+   28,
+   48,
+   2
+  ],
+  [
+   29,
+   39,
+   1
+  ],
+  [
+   29,
+   40,
+   1
+  ],
+  [
+   29,
+   47,
+   3
+  ],
+  [
+   30,
+   47,
+   1
+  ],
+  [
+   30,
+   48,
+   2
+  ],
+  [
+   31,
+   47,
+   1
+  ],
+  [
+   31,
+   48,
+   2
+  ],
+  [
+   32,
+   47,
+   1
+  ],
+  [
+   32,
+   48,
+   1
+  ],
+  [
+   33,
+   39,
+   1
+  ],
+  [
+   33,
+   47,
+   1
+  ],
+  [
+   33,
+   48,
+   1
+  ],
+  [
+   34,
+   48,
+   2
+  ],
+  [
+   35,
+   39,
+   1
+  ],
+  [
+   35,
+   44,
+   1
+  ],
+  [
+   35,
+   47,
+   1
+  ],
+  [
+   35,
+   48,
+   1
+  ],
+  [
+   36,
+   39,
+   1
+  ],
+  [
+   36,
+   44,
+   1
+  ],
+  [
+   36,
+   47,
+   1
+  ],
+  [
+   37,
+   48,
+   1
+  ],
+  [
+   38,
+   39,
+   1
+  ],
+  [
+   38,
+   44,
+   1
+  ],
+  [
+   38,
+   47,
+   1
+  ],
+  [
+   39,
+   47,
+   8
+  ],
+  [
+   39,
+   48,
+   6
+  ],
+  [
+   40,
+   47,
+   3
+  ],
+  [
+   40,
+   48,
+   5
+  ],
+  [
+   41,
+   47,
+   1
+  ],
+  [
+   42,
+   48,
+   1
+  ],
+  [
+   43,
+   47,
+   1
+  ],
+  [
+   44,
+   47,
+   1
+  ],
+  [
+   45,
+   47,
+   1
+  ],
+  [
+   46,
+   47,
+   1
+  ]
+ ],
+ "characteristics": {
+  "sex": [
+   [
+    "F",
+    191
+   ],
+   [
+    "M",
+    163
+   ]
+  ],
+  "race": [
+   [
+    "not recorded",
+    296
+   ],
+   [
+    "White",
+    49
+   ],
+   [
+    "Asian",
+    6
+   ],
+   [
+    "Black or African American",
+    3
+   ]
+  ],
+  "ethnicity": [
+   [
+    "not recorded",
+    299
+   ],
+   [
+    "not hispanic or latino",
+    53
+   ],
+   [
+    "hispanic or latino",
+    2
+   ]
+  ],
+  "age_at_diagnosis": {
+   "n": 56,
+   "bins": [
+    [
+     60,
+     19
+    ],
+    [
+     70,
+     18
+    ],
+    [
+     50,
+     10
+    ],
+    [
+     80,
+     4
+    ],
+    [
+     40,
+     3
+    ],
+    [
+     20,
+     1
+    ],
+    [
+     30,
+     1
+    ]
+   ]
+  }
+ },
+ "studies": [
+  [
+   "FM-AD",
+   272
+  ],
+  [
+   "tcga_chol",
+   96
+  ],
+  [
+   "tcga_lihc",
+   14
+  ],
+  [
+   "MATCH-Z1A",
+   4
+  ],
+  [
+   "MATCH-I",
+   3
+  ],
+  [
+   "MATCH-U",
+   3
+  ],
+  [
+   "tcga_uvm",
+   3
+  ],
+  [
+   "EXCEPTIONAL_RESPONDERS-ER",
+   2
+  ],
+  [
+   "MATCH-B",
+   2
+  ],
+  [
+   "MATCH-H",
+   2
+  ],
+  [
+   "MATCH-W",
+   2
+  ],
+  [
+   "MATCH-Z1D",
+   2
+  ],
+  [
+   "HCMI-CMDC",
+   1
+  ],
+  [
+   "MATCH-C1",
+   1
+  ],
+  [
+   "MATCH-P",
+   1
+  ],
+  [
+   "MATCH-Q",
+   1
+  ],
+  [
+   "MATCH-S1",
+   1
+  ],
+  [
+   "phs002431",
+   1
+  ]
+ ],
+ "specimens": {
+  "by_type": [
+   [
+    "Tumor",
+    2643
+   ],
+   [
+    "Normal",
+    532
+   ]
+  ],
+  "by_depth": [
+   {
+    "depth": 0,
+    "Tumor": 424,
+    "Normal": 89
+   },
+   {
+    "depth": 1,
+    "Tumor": 768,
+    "Normal": 87
+   },
+   {
+    "depth": 2,
+    "Tumor": 819,
+    "Normal": 122
+   },
+   {
+    "depth": 3,
+    "Tumor": 632,
+    "Normal": 234
+   }
+  ],
+  "parent_outside_cohort": 0
+ },
+ "molecular": {
+  "variant_observations": 9114,
+  "patients": 57,
+  "variant_classes": [
+   [
+    "SNV",
+    7706
+   ],
+   [
+    "deletion",
+    1158
+   ],
+   [
+    "insertion",
+    239
+   ],
+   [
+    "indel",
+    11
+   ]
+  ],
+  "consequences": [
+   [
+    "missense_variant",
+    4921
+   ],
+   [
+    "synonymous_variant",
+    1849
+   ],
+   [
+    "frameshift_variant",
+    1067
+   ],
+   [
+    "intron_variant",
+    350
+   ],
+   [
+    "stop_gained",
+    288
+   ],
+   [
+    "3_prime_UTR_variant",
+    107
+   ],
+   [
+    "inframe_deletion",
+    92
+   ],
+   [
+    "non_coding_transcript_exon_variant",
+    88
+   ],
+   [
+    "5_prime_UTR_variant",
+    87
+   ],
+   [
+    "splice_acceptor_variant",
+    78
+   ],
+   [
+    "splice_region_variant",
+    58
+   ],
+   [
+    "splice_donor_variant",
+    48
+   ]
+  ],
+  "hotspot": [
+   [
+    "not recorded",
+    9114
+   ]
+  ],
+  "drivers": [
+   {
+    "gene": "FGFR2",
+    "pathway": "FGFR",
+    "patients": 5,
+    "classes": {
+     "indel": 1,
+     "insertion": 1,
+     "SNV": 3
+    }
+   },
+   {
+    "gene": "IDH1",
+    "pathway": "Chromatin / epigenetic",
+    "patients": 6,
+    "classes": {
+     "SNV": 6
+    }
+   },
+   {
+    "gene": "IDH2",
+    "pathway": "Chromatin / epigenetic",
+    "patients": 3,
+    "classes": {
+     "SNV": 3
+    }
+   },
+   {
+    "gene": "BAP1",
+    "pathway": "Chromatin / epigenetic",
+    "patients": 10,
+    "classes": {
+     "deletion": 2,
+     "SNV": 7,
+     "indel": 1
+    }
+   },
+   {
+    "gene": "ARID1A",
+    "pathway": "Chromatin / epigenetic",
+    "patients": 9,
+    "classes": {
+     "deletion": 9,
+     "insertion": 2,
+     "SNV": 3
+    }
+   },
+   {
+    "gene": "ARID2",
+    "pathway": "Chromatin / epigenetic",
+    "patients": 1,
+    "classes": {
+     "deletion": 3
+    }
+   },
+   {
+    "gene": "PBRM1",
+    "pathway": "Chromatin / epigenetic",
+    "patients": 11,
+    "classes": {
+     "SNV": 7,
+     "deletion": 3,
+     "insertion": 1
+    }
+   },
+   {
+    "gene": "KMT2C",
+    "pathway": "Chromatin / epigenetic",
+    "patients": 5,
+    "classes": {
+     "SNV": 6,
+     "insertion": 1
+    }
+   },
+   {
+    "gene": "KMT2D",
+    "pathway": "Chromatin / epigenetic",
+    "patients": 2,
+    "classes": {
+     "SNV": 4
+    }
+   },
+   {
+    "gene": "KRAS",
+    "pathway": "RTK / RAS / MAPK",
+    "patients": 5,
+    "classes": {
+     "SNV": 6
+    }
+   },
+   {
+    "gene": "BRAF",
+    "pathway": "RTK / RAS / MAPK",
+    "patients": 1,
+    "classes": {
+     "SNV": 1
+    }
+   },
+   {
+    "gene": "ERBB2",
+    "pathway": "RTK / RAS / MAPK",
+    "patients": 2,
+    "classes": {
+     "SNV": 3
+    }
+   },
+   {
+    "gene": "NF1",
+    "pathway": "RTK / RAS / MAPK",
+    "patients": 3,
+    "classes": {
+     "SNV": 2,
+     "deletion": 1
+    }
+   },
+   {
+    "gene": "PIK3CA",
+    "pathway": "PI3K / AKT",
+    "patients": 3,
+    "classes": {
+     "SNV": 3
+    }
+   },
+   {
+    "gene": "PTEN",
+    "pathway": "PI3K / AKT",
+    "patients": 2,
+    "classes": {
+     "SNV": 3,
+     "deletion": 4
+    }
+   },
+   {
+    "gene": "TP53",
+    "pathway": "TP53 / cell cycle",
+    "patients": 8,
+    "classes": {
+     "SNV": 8,
+     "deletion": 1,
+     "insertion": 1
+    }
+   },
+   {
+    "gene": "CDKN2A",
+    "pathway": "TP53 / cell cycle",
+    "patients": 2,
+    "classes": {
+     "SNV": 2
+    }
+   },
+   {
+    "gene": "SMAD4",
+    "pathway": "TGF-beta / SMAD",
+    "patients": 1,
+    "classes": {
+     "insertion": 3
+    }
+   },
+   {
+    "gene": "ELF3",
+    "pathway": "Transcription",
+    "patients": 4,
+    "classes": {
+     "deletion": 2,
+     "SNV": 2
+    }
+   }
+  ],
+  "top_genes": [
+   {
+    "gene": "PBRM1",
+    "patients": 11,
+    "classes": {
+     "SNV": 7,
+     "deletion": 3,
+     "insertion": 1
+    }
+   },
+   {
+    "gene": "BAP1",
+    "patients": 10,
+    "classes": {
+     "deletion": 2,
+     "SNV": 7,
+     "indel": 1
+    }
+   },
+   {
+    "gene": "ARID1A",
+    "patients": 9,
+    "classes": {
+     "deletion": 9,
+     "insertion": 2,
+     "SNV": 3
+    }
+   },
+   {
+    "gene": "TP53",
+    "patients": 8,
+    "classes": {
+     "SNV": 8,
+     "deletion": 1,
+     "insertion": 1
+    }
+   },
+   {
+    "gene": "EPHA2",
+    "patients": 7,
+    "classes": {
+     "SNV": 4,
+     "insertion": 2,
+     "deletion": 1
+    }
+   },
+   {
+    "gene": "LRP1B",
+    "patients": 7,
+    "classes": {
+     "SNV": 10
+    }
+   },
+   {
+    "gene": "MUC16",
+    "patients": 7,
+    "classes": {
+     "SNV": 14,
+     "deletion": 2
+    }
+   },
+   {
+    "gene": "CHD7",
+    "patients": 6,
+    "classes": {
+     "SNV": 7,
+     "deletion": 1
+    }
+   },
+   {
+    "gene": "DNAH5",
+    "patients": 6,
+    "classes": {
+     "SNV": 6
+    }
+   },
+   {
+    "gene": "IDH1",
+    "patients": 6,
+    "classes": {
+     "SNV": 6
+    }
+   },
+   {
+    "gene": "PCLO",
+    "patients": 6,
+    "classes": {
+     "insertion": 1,
+     "SNV": 5
+    }
+   },
+   {
+    "gene": "COL5A1",
+    "patients": 5,
+    "classes": {
+     "SNV": 6
+    }
+   },
+   {
+    "gene": "COL6A3",
+    "patients": 5,
+    "classes": {
+     "SNV": 7
+    }
+   },
+   {
+    "gene": "CSMD3",
+    "patients": 5,
+    "classes": {
+     "SNV": 4,
+     "deletion": 1
+    }
+   },
+   {
+    "gene": "DMD",
+    "patients": 5,
+    "classes": {
+     "SNV": 4,
+     "deletion": 3
+    }
+   },
+   {
+    "gene": "DNAH8",
+    "patients": 5,
+    "classes": {
+     "SNV": 7
+    }
+   },
+   {
+    "gene": "FGFR2",
+    "patients": 5,
+    "classes": {
+     "indel": 1,
+     "insertion": 1,
+     "SNV": 3
+    }
+   },
+   {
+    "gene": "KMT2C",
+    "patients": 5,
+    "classes": {
+     "SNV": 6,
+     "insertion": 1
+    }
+   },
+   {
+    "gene": "KRAS",
+    "patients": 5,
+    "classes": {
+     "SNV": 6
+    }
+   },
+   {
+    "gene": "LRP1",
+    "patients": 5,
+    "classes": {
+     "SNV": 10
+    }
+   }
+  ]
+ },
+ "treatments": {
+  "administrations": 85,
+  "named": [
+   [
+    "Gemcitabine",
+    14
+   ],
+   [
+    "Cisplatin",
+    8
+   ],
+   [
+    "Capecitabine",
+    1
+   ],
+   [
+    "Carboplatin",
+    1
+   ],
+   [
+    "Mitomycin",
+    1
+   ],
+   [
+    "Oxaliplatin",
+    1
+   ],
+   [
+    "Sorafenib",
+    1
+   ],
+   [
+    "Temsirolimus",
+    1
+   ]
+  ]
+ },
+ "availability": {
+  "kinds": [
+   "Specimens",
+   "Somatic variants",
+   "Treatment records",
+   "Age at diagnosis"
+  ],
+  "combinations": [
+   [
+    [
+     "Specimens"
+    ],
+    295
+   ],
+   [
+    [
+     "Specimens",
+     "Somatic variants",
+     "Treatment records",
+     "Age at diagnosis"
+    ],
+    54
+   ],
+   [
+    [
+     "Specimens",
+     "Somatic variants",
+     "Treatment records"
+    ],
+    3
+   ],
+   [
+    [
+     "Specimens",
+     "Treatment records",
+     "Age at diagnosis"
+    ],
+    2
+   ]
+  ]
+ },
+ "bridge": {
+  "provenance": {
+   "server": "https://google-fhir.fhir-aggregator.org",
+   "join": "CDA Patient identifier https://gdc.cancer.gov/submitter_id == GDC Patient identifier https://gdc.cancer.gov/case_submitter_id",
+   "barcodes": 353,
+   "batches": 9,
+   "bridge_command": "fq run bridge.graph.yaml '/Patient?identifier=https://gdc.cancer.gov/case_submitter_id|<barcode>,...'",
+   "bridge_graph_sha256": "f1f53f7c82b02c4c1dc0fa7467e44ca690b9ec43c1c1f5bbdba3d784985d6a20",
+   "verification_command": "fq run tcga-chol.graph.yaml '/ResearchStudy?identifier=https://gdc.cancer.gov/project|TCGA-CHOL'",
+   "verification_graph_sha256": "4e8b539c586750a6f25a761e1acf03d6bdcbe8ddbf690a28d3ee36f23c1cead9",
+   "fq_version": "fq, version 0.3.0.post22",
+   "retrieval_started": "2026-12-05T01:57:41Z",
+   "retrieval_finished": "2026-12-05T01:58:28Z"
+  },
+  "join": {
+   "cda_system": "https://gdc.cancer.gov/submitter_id",
+   "gdc_system": "https://gdc.cancer.gov/case_submitter_id"
+  },
+  "cohort_patients": 354,
+  "with_barcode": 353,
+  "matched": 353,
+  "gdc_patients": 353,
+  "files": 4889,
+  "projects": [
+   [
+    "TCGA-CHOL",
+    {
+     "participants": 48,
+     "files": 2919,
+     "variants": 48,
+     "treatments": 48,
+     "specimens": 48,
+     "with_files": 48
+    }
+   ],
+   [
+    "FM-AD",
+    {
+     "participants": 272,
+     "files": 816,
+     "variants": 0,
+     "treatments": 0,
+     "specimens": 272,
+     "with_files": 272
+    }
+   ],
+   [
+    "TCGA-LIHC",
+    {
+     "participants": 7,
+     "files": 415,
+     "variants": 7,
+     "treatments": 7,
+     "specimens": 7,
+     "with_files": 7
+    }
+   ],
+   [
+    "HCMI-CMDC",
+    {
+     "participants": 1,
+     "files": 114,
+     "variants": 1,
+     "treatments": 1,
+     "specimens": 1,
+     "with_files": 1
+    }
+   ],
+   [
+    "MATCH-Z1A",
+    {
+     "participants": 4,
+     "files": 98,
+     "variants": 0,
+     "treatments": 0,
+     "specimens": 4,
+     "with_files": 4
+    }
+   ],
+   [
+    "MATCH-I",
+    {
+     "participants": 3,
+     "files": 81,
+     "variants": 0,
+     "treatments": 0,
+     "specimens": 3,
+     "with_files": 3
+    }
+   ],
+   [
+    "MATCH-U",
+    {
+     "participants": 3,
+     "files": 71,
+     "variants": 0,
+     "treatments": 0,
+     "specimens": 3,
+     "with_files": 3
+    }
+   ],
+   [
+    "TCGA-UVM",
+    {
+     "participants": 1,
+     "files": 68,
+     "variants": 1,
+     "treatments": 1,
+     "specimens": 1,
+     "with_files": 1
+    }
+   ],
+   [
+    "MATCH-Z1D",
+    {
+     "participants": 2,
+     "files": 54,
+     "variants": 0,
+     "treatments": 0,
+     "specimens": 2,
+     "with_files": 2
+    }
+   ],
+   [
+    "MATCH-B",
+    {
+     "participants": 2,
+     "files": 54,
+     "variants": 0,
+     "treatments": 0,
+     "specimens": 2,
+     "with_files": 2
+    }
+   ],
+   [
+    "MATCH-W",
+    {
+     "participants": 2,
+     "files": 44,
+     "variants": 0,
+     "treatments": 0,
+     "specimens": 2,
+     "with_files": 2
+    }
+   ],
+   [
+    "MATCH-H",
+    {
+     "participants": 2,
+     "files": 44,
+     "variants": 0,
+     "treatments": 0,
+     "specimens": 2,
+     "with_files": 2
+    }
+   ],
+   [
+    "MATCH-C1",
+    {
+     "participants": 1,
+     "files": 27,
+     "variants": 0,
+     "treatments": 0,
+     "specimens": 1,
+     "with_files": 1
+    }
+   ],
+   [
+    "MATCH-P",
+    {
+     "participants": 1,
+     "files": 27,
+     "variants": 0,
+     "treatments": 0,
+     "specimens": 1,
+     "with_files": 1
+    }
+   ],
+   [
+    "MATCH-Q",
+    {
+     "participants": 1,
+     "files": 27,
+     "variants": 0,
+     "treatments": 0,
+     "specimens": 1,
+     "with_files": 1
+    }
+   ],
+   [
+    "EXCEPTIONAL_RESPONDERS-ER",
+    {
+     "participants": 2,
+     "files": 19,
+     "variants": 0,
+     "treatments": 2,
+     "specimens": 2,
+     "with_files": 2
+    }
+   ],
+   [
+    "MATCH-S1",
+    {
+     "participants": 1,
+     "files": 11,
+     "variants": 0,
+     "treatments": 0,
+     "specimens": 1,
+     "with_files": 1
+    }
+   ]
+  ],
+  "flows": [
+   [
+    "TCGA-CHOL",
+    "Simple Nucleotide Variation",
+    "VCF",
+    556
+   ],
+   [
+    "FM-AD",
+    "Simple Nucleotide Variation",
+    "VCF",
+    544
+   ],
+   [
+    "TCGA-CHOL",
+    "Sequencing Reads",
+    "BAM",
+    383
+   ],
+   [
+    "TCGA-CHOL",
+    "Copy Number Variation",
+    "TXT",
+    328
+   ],
+   [
+    "TCGA-CHOL",
+    "Simple Nucleotide Variation",
+    "MAF",
+    288
+   ],
+   [
+    "FM-AD",
+    "Simple Nucleotide Variation",
+    "MAF",
+    272
+   ],
+   [
+    "TCGA-CHOL",
+    "Copy Number Variation",
+    "TSV",
+    148
+   ],
+   [
+    "TCGA-CHOL",
+    "Structural Variation",
+    "BEDPE",
+    110
+   ],
+   [
+    "TCGA-CHOL",
+    "Biospecimen",
+    "SVS",
+    107
+   ],
+   [
+    "TCGA-CHOL",
+    "Transcriptome Profiling",
+    "TXT",
+    90
+   ],
+   [
+    "TCGA-CHOL",
+    "DNA Methylation",
+    "IDAT",
+    90
+   ],
+   [
+    "TCGA-CHOL",
+    "Structural Variation",
+    "TSV",
+    88
+   ],
+   [
+    "TCGA-CHOL",
+    "Transcriptome Profiling",
+    "TSV",
+    88
+   ],
+   [
+    "TCGA-CHOL",
+    "Somatic Structural Variation",
+    "VCF",
+    86
+   ],
+   [
+    "TCGA-CHOL",
+    "Simple Nucleotide Variation",
+    "TSV",
+    85
+   ],
+   [
+    "TCGA-CHOL",
+    "Copy Number Variation",
+    "CEL",
+    85
+   ],
+   [
+    "TCGA-LIHC",
+    "Simple Nucleotide Variation",
+    "VCF",
+    72
+   ],
+   [
+    "TCGA-CHOL",
+    "Somatic Structural Variation",
+    "BEDPE",
+    64
+   ],
+   [
+    "TCGA-LIHC",
+    "Sequencing Reads",
+    "BAM",
+    56
+   ],
+   [
+    "TCGA-LIHC",
+    "Copy Number Variation",
+    "TXT",
+    49
+   ],
+   [
+    "TCGA-CHOL",
+    "Biospecimen",
+    "BCR SSF XML",
+    48
+   ],
+   [
+    "TCGA-CHOL",
+    "Biospecimen",
+    "BCR XML",
+    48
+   ],
+   [
+    "TCGA-CHOL",
+    "Clinical",
+    "BCR XML",
+    48
+   ],
+   [
+    "TCGA-CHOL",
+    "Clinical",
+    "PDF",
+    48
+   ],
+   [
+    "TCGA-CHOL",
+    "Copy Number Variation",
+    "TAR",
+    46
+   ],
+   [
+    "TCGA-CHOL",
+    "DNA Methylation",
+    "TXT",
+    45
+   ],
+   [
+    "TCGA-LIHC",
+    "Simple Nucleotide Variation",
+    "MAF",
+    42
+   ],
+   [
+    "TCGA-CHOL",
+    "Proteome Profiling",
+    "TSV",
+    30
+   ],
+   [
+    "HCMI-CMDC",
+    "Simple Nucleotide Variation",
+    "VCF",
+    30
+   ],
+   [
+    "MATCH-Z1A",
+    "Simple Nucleotide Variation",
+    "VCF",
+    26
+   ],
+   [
+    "MATCH-I",
+    "Simple Nucleotide Variation",
+    "VCF",
+    24
+   ],
+   [
+    "TCGA-LIHC",
+    "Copy Number Variation",
+    "TSV",
+    21
+   ],
+   [
+    "MATCH-Z1A",
+    "Simple Nucleotide Variation",
+    "MAF",
+    21
+   ],
+   [
+    "HCMI-CMDC",
+    "Sequencing Reads",
+    "BAM",
+    20
+   ],
+   [
+    "TCGA-LIHC",
+    "Structural Variation",
+    "BEDPE",
+    19
+   ],
+   [
+    "MATCH-Z1A",
+    "Sequencing Reads",
+    "BAM",
+    19
+   ],
+   [
+    "MATCH-I",
+    "Simple Nucleotide Variation",
+    "MAF",
+    18
+   ],
+   [
+    "MATCH-U",
+    "Simple Nucleotide Variation",
+    "VCF",
+    18
+   ],
+   [
+    "HCMI-CMDC",
+    "Simple Nucleotide Variation",
+    "MAF",
+    18
+   ],
+   [
+    "MATCH-Z1D",
+    "Simple Nucleotide Variation",
+    "VCF",
+    16
+   ],
+   [
+    "MATCH-B",
+    "Simple Nucleotide Variation",
+    "VCF",
+    16
+   ],
+   [
+    "MATCH-I",
+    "Sequencing Reads",
+    "BAM",
+    15
+   ],
+   [
+    "MATCH-U",
+    "Simple Nucleotide Variation",
+    "MAF",
+    15
+   ],
+   [
+    "TCGA-LIHC",
+    "DNA Methylation",
+    "IDAT",
+    14
+   ],
+   [
+    "TCGA-LIHC",
+    "Transcriptome Profiling",
+    "TXT",
+    14
+   ],
+   [
+    "TCGA-LIHC",
+    "Structural Variation",
+    "TSV",
+    14
+   ],
+   [
+    "TCGA-LIHC",
+    "Simple Nucleotide Variation",
+    "TSV",
+    14
+   ],
+   [
+    "TCGA-LIHC",
+    "Transcriptome Profiling",
+    "TSV",
+    14
+   ],
+   [
+    "TCGA-LIHC",
+    "Copy Number Variation",
+    "CEL",
+    14
+   ],
+   [
+    "MATCH-U",
+    "Sequencing Reads",
+    "BAM",
+    14
+   ],
+   [
+    "TCGA-UVM",
+    "Simple Nucleotide Variation",
+    "VCF",
+    14
+   ],
+   [
+    "TCGA-LIHC",
+    "Biospecimen",
+    "SVS",
+    13
+   ],
+   [
+    "MATCH-Z1D",
+    "Simple Nucleotide Variation",
+    "MAF",
+    12
+   ],
+   [
+    "HCMI-CMDC",
+    "Transcriptome Profiling",
+    "TSV",
+    12
+   ],
+   [
+    "MATCH-B",
+    "Simple Nucleotide Variation",
+    "MAF",
+    12
+   ],
+   [
+    "TCGA-CHOL",
+    "Clinical",
+    "BCR OMF XML",
+    10
+   ],
+   [
+    "TCGA-LIHC",
+    "Somatic Structural Variation",
+    "VCF",
+    10
+   ],
+   [
+    "MATCH-W",
+    "Simple Nucleotide Variation",
+    "VCF",
+    10
+   ],
+   [
+    "TCGA-UVM",
+    "Sequencing Reads",
+    "BAM",
+    10
+   ],
+   [
+    "MATCH-Z1D",
+    "Sequencing Reads",
+    "BAM",
+    10
+   ],
+   [
+    "MATCH-H",
+    "Simple Nucleotide Variation",
+    "VCF",
+    10
+   ],
+   [
+    "MATCH-B",
+    "Sequencing Reads",
+    "BAM",
+    10
+   ],
+   [
+    "MATCH-W",
+    "Simple Nucleotide Variation",
+    "MAF",
+    9
+   ],
+   [
+    "MATCH-W",
+    "Sequencing Reads",
+    "BAM",
+    9
+   ],
+   [
+    "TCGA-UVM",
+    "Copy Number Variation",
+    "TXT",
+    9
+   ],
+   [
+    "MATCH-H",
+    "Simple Nucleotide Variation",
+    "MAF",
+    9
+   ],
+   [
+    "MATCH-H",
+    "Sequencing Reads",
+    "BAM",
+    9
+   ],
+   [
+    "MATCH-Z1A",
+    "Transcriptome Profiling",
+    "TSV",
+    8
+   ],
+   [
+    "MATCH-Z1A",
+    "Structural Variation",
+    "BEDPE",
+    8
+   ],
+   [
+    "MATCH-Z1A",
+    "Structural Variation",
+    "TSV",
+    8
+   ],
+   [
+    "MATCH-C1",
+    "Simple Nucleotide Variation",
+    "VCF",
+    8
+   ],
+   [
+    "MATCH-P",
+    "Simple Nucleotide Variation",
+    "VCF",
+    8
+   ],
+   [
+    "MATCH-Q",
+    "Simple Nucleotide Variation",
+    "VCF",
+    8
+   ],
+   [
+    "TCGA-LIHC",
+    "DNA Methylation",
+    "TXT",
+    7
+   ],
+   [
+    "TCGA-LIHC",
+    "Biospecimen",
+    "BCR SSF XML",
+    7
+   ],
+   [
+    "TCGA-LIHC",
+    "Clinical",
+    "PDF",
+    7
+   ],
+   [
+    "TCGA-LIHC",
+    "Biospecimen",
+    "BCR XML",
+    7
+   ],
+   [
+    "TCGA-LIHC",
+    "Copy Number Variation",
+    "TAR",
+    7
+   ],
+   [
+    "TCGA-LIHC",
+    "Clinical",
+    "BCR XML",
+    7
+   ],
+   [
+    "EXCEPTIONAL_RESPONDERS-ER",
+    "Sequencing Reads",
+    "BAM",
+    7
+   ],
+   [
+    "MATCH-I",
+    "Structural Variation",
+    "BEDPE",
+    6
+   ],
+   [
+    "MATCH-I",
+    "Transcriptome Profiling",
+    "TSV",
+    6
+   ],
+   [
+    "MATCH-I",
+    "Structural Variation",
+    "TSV",
+    6
+   ],
+   [
+    "MATCH-U",
+    "Structural Variation",
+    "TSV",
+    6
+   ],
+   [
+    "MATCH-U",
+    "Transcriptome Profiling",
+    "TSV",
+    6
+   ],
+   [
+    "MATCH-U",
+    "Structural Variation",
+    "BEDPE",
+    6
+   ],
+   [
+    "MATCH-C1",
+    "Simple Nucleotide Variation",
+    "MAF",
+    6
+   ],
+   [
+    "TCGA-UVM",
+    "Simple Nucleotide Variation",
+    "MAF",
+    6
+   ],
+   [
+    "HCMI-CMDC",
+    "Structural Variation",
+    "BEDPE",
+    6
+   ],
+   [
+    "HCMI-CMDC",
+    "Structural Variation",
+    "TSV",
+    6
+   ],
+   [
+    "MATCH-P",
+    "Simple Nucleotide Variation",
+    "MAF",
+    6
+   ],
+   [
+    "MATCH-Q",
+    "Simple Nucleotide Variation",
+    "MAF",
+    6
+   ],
+   [
+    "TCGA-LIHC",
+    "Somatic Structural Variation",
+    "BEDPE",
+    5
+   ],
+   [
+    "MATCH-C1",
+    "Sequencing Reads",
+    "BAM",
+    5
+   ],
+   [
+    "MATCH-P",
+    "Sequencing Reads",
+    "BAM",
+    5
+   ],
+   [
+    "MATCH-Q",
+    "Sequencing Reads",
+    "BAM",
+    5
+   ],
+   [
+    "MATCH-W",
+    "Transcriptome Profiling",
+    "TSV",
+    4
+   ],
+   [
+    "MATCH-W",
+    "Structural Variation",
+    "BEDPE",
+    4
+   ],
+   [
+    "MATCH-W",
+    "Structural Variation",
+    "TSV",
+    4
+   ],
+   [
+    "MATCH-Z1A",
+    "Biospecimen",
+    "CDC JSON",
+    4
+   ],
+   [
+    "MATCH-Z1A",
+    "Clinical",
+    "CDC JSON",
+    4
+   ],
+   [
+    "TCGA-UVM",
+    "Copy Number Variation",
+    "TSV",
+    4
+   ],
+   [
+    "MATCH-Z1D",
+    "Structural Variation",
+    "BEDPE",
+    4
+   ],
+   [
+    "MATCH-Z1D",
+    "Structural Variation",
+    "TSV",
+    4
+   ],
+   [
+    "MATCH-Z1D",
+    "Transcriptome Profiling",
+    "TSV",
+    4
+   ],
+   [
+    "MATCH-H",
+    "Structural Variation",
+    "BEDPE",
+    4
+   ],
+   [
+    "MATCH-H",
+    "Structural Variation",
+    "TSV",
+    4
+   ],
+   [
+    "MATCH-H",
+    "Transcriptome Profiling",
+    "TSV",
+    4
+   ],
+   [
+    "HCMI-CMDC",
+    "DNA Methylation",
+    "IDAT",
+    4
+   ],
+   [
+    "MATCH-B",
+    "Structural Variation",
+    "BEDPE",
+    4
+   ],
+   [
+    "MATCH-B",
+    "Transcriptome Profiling",
+    "TSV",
+    4
+   ],
+   [
+    "MATCH-B",
+    "Structural Variation",
+    "TSV",
+    4
+   ],
+   [
+    "MATCH-I",
+    "Biospecimen",
+    "CDC JSON",
+    3
+   ],
+   [
+    "MATCH-I",
+    "Clinical",
+    "CDC JSON",
+    3
+   ],
+   [
+    "MATCH-S1",
+    "Sequencing Reads",
+    "BAM",
+    3
+   ],
+   [
+    "MATCH-U",
+    "Clinical",
+    "CDC JSON",
+    3
+   ],
+   [
+    "MATCH-U",
+    "Biospecimen",
+    "CDC JSON",
+    3
+   ],
+   [
+    "HCMI-CMDC",
+    "Somatic Structural Variation",
+    "VCF",
+    3
+   ],
+   [
+    "HCMI-CMDC",
+    "Copy Number Variation",
+    "TXT",
+    3
+   ],
+   [
+    "HCMI-CMDC",
+    "Copy Number Variation",
+    "TSV",
+    3
+   ],
+   [
+    "HCMI-CMDC",
+    "Somatic Structural Variation",
+    "BEDPE",
+    3
+   ],
+   [
+    "MATCH-W",
+    "Clinical",
+    "CDC JSON",
+    2
+   ],
+   [
+    "MATCH-W",
+    "Biospecimen",
+    "CDC JSON",
+    2
+   ],
+   [
+    "MATCH-S1",
+    "Structural Variation",
+    "BEDPE",
+    2
+   ],
+   [
+    "MATCH-S1",
+    "Transcriptome Profiling",
+    "TSV",
+    2
+   ],
+   [
+    "MATCH-S1",
+    "Structural Variation",
+    "TSV",
+    2
+   ],
+   [
+    "EXCEPTIONAL_RESPONDERS-ER",
+    "Biospecimen",
+    "BCR XML",
+    2
+   ],
+   [
+    "EXCEPTIONAL_RESPONDERS-ER",
+    "Clinical",
+    "CDC JSON",
+    2
+   ],
+   [
+    "EXCEPTIONAL_RESPONDERS-ER",
+    "Clinical",
+    "PDF",
+    2
+   ],
+   [
+    "MATCH-C1",
+    "Structural Variation",
+    "TSV",
+    2
+   ],
+   [
+    "MATCH-C1",
+    "Structural Variation",
+    "BEDPE",
+    2
+   ],
+   [
+    "MATCH-C1",
+    "Transcriptome Profiling",
+    "TSV",
+    2
+   ],
+   [
+    "EXCEPTIONAL_RESPONDERS-ER",
+    "Structural Variation",
+    "TSV",
+    2
+   ],
+   [
+    "EXCEPTIONAL_RESPONDERS-ER",
+    "Structural Variation",
+    "BEDPE",
+    2
+   ],
+   [
+    "EXCEPTIONAL_RESPONDERS-ER",
+    "Transcriptome Profiling",
+    "TSV",
+    2
+   ],
+   [
+    "TCGA-UVM",
+    "Structural Variation",
+    "BEDPE",
+    2
+   ],
+   [
+    "TCGA-UVM",
+    "Copy Number Variation",
+    "CEL",
+    2
+   ],
+   [
+    "TCGA-UVM",
+    "Biospecimen",
+    "SVS",
+    2
+   ],
+   [
+    "TCGA-UVM",
+    "Structural Variation",
+    "TSV",
+    2
+   ],
+   [
+    "TCGA-UVM",
+    "Copy Number Variation",
+    "TAR",
+    2
+   ],
+   [
+    "TCGA-UVM",
+    "Transcriptome Profiling",
+    "TXT",
+    2
+   ],
+   [
+    "TCGA-UVM",
+    "Simple Nucleotide Variation",
+    "TSV",
+    2
+   ],
+   [
+    "TCGA-UVM",
+    "DNA Methylation",
+    "IDAT",
+    2
+   ],
+   [
+    "TCGA-UVM",
+    "Transcriptome Profiling",
+    "TSV",
+    2
+   ],
+   [
+    "MATCH-Z1D",
+    "Clinical",
+    "CDC JSON",
+    2
+   ],
+   [
+    "MATCH-Z1D",
+    "Biospecimen",
+    "CDC JSON",
+    2
+   ],
+   [
+    "MATCH-H",
+    "Biospecimen",
+    "CDC JSON",
+    2
+   ],
+   [
+    "MATCH-H",
+    "Clinical",
+    "CDC JSON",
+    2
+   ],
+   [
+    "TCGA-LIHC",
+    "Proteome Profiling",
+    "TSV",
+    2
+   ],
+   [
+    "HCMI-CMDC",
+    "DNA Methylation",
+    "TXT",
+    2
+   ],
+   [
+    "HCMI-CMDC",
+    "Biospecimen",
+    "SVS",
+    2
+   ],
+   [
+    "MATCH-P",
+    "Transcriptome Profiling",
+    "TSV",
+    2
+   ],
+   [
+    "MATCH-P",
+    "Structural Variation",
+    "TSV",
+    2
+   ],
+   [
+    "MATCH-P",
+    "Structural Variation",
+    "BEDPE",
+    2
+   ],
+   [
+    "MATCH-B",
+    "Biospecimen",
+    "CDC JSON",
+    2
+   ],
+   [
+    "MATCH-B",
+    "Clinical",
+    "CDC JSON",
+    2
+   ],
+   [
+    "MATCH-Q",
+    "Transcriptome Profiling",
+    "TSV",
+    2
+   ],
+   [
+    "MATCH-Q",
+    "Structural Variation",
+    "TSV",
+    2
+   ],
+   [
+    "MATCH-Q",
+    "Structural Variation",
+    "BEDPE",
+    2
+   ],
+   [
+    "MATCH-S1",
+    "Clinical",
+    "CDC JSON",
+    1
+   ],
+   [
+    "MATCH-S1",
+    "Biospecimen",
+    "CDC JSON",
+    1
+   ],
+   [
+    "MATCH-C1",
+    "Clinical",
+    "CDC JSON",
+    1
+   ],
+   [
+    "MATCH-C1",
+    "Biospecimen",
+    "CDC JSON",
+    1
+   ],
+   [
+    "TCGA-UVM",
+    "Clinical",
+    "BCR XML",
+    1
+   ],
+   [
+    "TCGA-UVM",
+    "Biospecimen",
+    "BCR XML",
+    1
+   ],
+   [
+    "TCGA-UVM",
+    "Somatic Structural Variation",
+    "BEDPE",
+    1
+   ],
+   [
+    "TCGA-UVM",
+    "Biospecimen",
+    "BCR SSF XML",
+    1
+   ],
+   [
+    "TCGA-UVM",
+    "DNA Methylation",
+    "TXT",
+    1
+   ],
+   [
+    "TCGA-UVM",
+    "Somatic Structural Variation",
+    "VCF",
+    1
+   ],
+   [
+    "TCGA-UVM",
+    "Clinical",
+    "PDF",
+    1
+   ],
+   [
+    "HCMI-CMDC",
+    "Clinical",
+    "CDC JSON",
+    1
+   ],
+   [
+    "HCMI-CMDC",
+    "Biospecimen",
+    "BCR XML",
+    1
+   ],
+   [
+    "MATCH-P",
+    "Clinical",
+    "CDC JSON",
+    1
+   ],
+   [
+    "MATCH-P",
+    "Biospecimen",
+    "CDC JSON",
+    1
+   ],
+   [
+    "MATCH-Q",
+    "Biospecimen",
+    "CDC JSON",
+    1
+   ],
+   [
+    "MATCH-Q",
+    "Clinical",
+    "CDC JSON",
+    1
+   ]
+  ],
+  "url_hosts": [
+   [
+    "https://api.gdc.cancer.gov",
+    4889
+   ]
+  ],
+  "verification": {
+   "manuscript": {
+    "participants": 51,
+    "files": 3011,
+    "scope": "every TCGA-CHOL participant"
+   },
+   "reproduced": {
+    "participants": 51,
+    "files": 3011
+   },
+   "cohort_restricted": {
+    "participants": 48,
+    "files": 2919
+   },
+   "not_in_cohort": 3,
+   "not_in_cohort_reason": "their CDA Patient resources carry no Condition, so a diagnosis-seeded traversal does not reach them"
+  }
+ }
+}

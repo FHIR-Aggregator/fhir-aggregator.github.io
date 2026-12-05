@@ -1,0 +1,20 @@
+description: "(FHIR-Aggregator Explore) GDC Patients selected by case_submitter_id, with their studies and data files. fq run bridge.graph.yaml '/Patient?identifier=https://gdc.cancer.gov/case_submitter_id|TCGA-W5-AA2Q'"
+id: gdc-file-bridge
+name: GDCFileBridge
+resourceType: GraphDefinition
+status: active
+
+link:
+
+- params: 'individual={ref}&_include=ResearchSubject:study'
+  sourceId: Patient
+  targetId: ResearchSubject
+  path: Patient.id
+
+- sourceId: ResearchSubject
+  targetId: ResearchStudy
+
+- params: 'subject={ref}&_count=1000'
+  sourceId: Patient
+  targetId: DocumentReference
+  path: Patient.id

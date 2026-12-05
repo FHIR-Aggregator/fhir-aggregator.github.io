@@ -16,7 +16,8 @@
     "@mantinex/mantine-logo": "^1.1.0",
     "@tabler/icons-react": "^3.30.0",
     "@xyflow/react": "^12.4.4",
-    "d3": "^7.9.0",
+    "d3": "^7.9.2",
+    "d3-sankey": "^0.12.3",
     "echarts": "^5.6.0",
     "echarts-for-react": "^3.0.2",
     "next": "15.4.8",
@@ -27,6 +28,8 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@types/d3": "^7.4.3",
+    "@types/d3-sankey": "^0.12.5",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
