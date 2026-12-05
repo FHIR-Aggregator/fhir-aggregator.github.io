@@ -42,11 +42,19 @@ const Hero = () => (
           Interoperability Program.
         </Text>
         <Text mt="md" size="sm" className="hero-body">
-          The NCPI FHIR-Aggregator simplifies the use and integration of large-scale, multimodal data into a standard
-          graph-based schema. It leverages Google&rsquo;s Cloud Healthcare API to host and serve the data, allowing for
-          effortless submission and querying of FHIR-transformed information. This unified framework creates a universal
-          language that not only streamlines patient information exchange but also makes it effortless to navigate and
-          analyze diverse data points - further enhancing both healthcare data exchange and research innovation.
+          The NCPI FHIR-Aggregator provides a computational infrastructure for integrating and querying large-scale,
+          multimodal biomedical metadata through a standardized, graph-based schema. This representation preserves
+          relationships between patients, biospecimens, molecular findings, clinical characteristics, and associated data
+          files, enabling researchers to navigate these relationships across otherwise heterogeneous data repositories. For
+          example, researchers can identify cohorts based on disease characteristics, molecular alterations, and the
+          availability of complementary data modalities across studies.
+        </Text>
+        <Text mt="sm" size="sm" className="hero-body">
+          The framework leverages Google&rsquo;s Cloud Healthcare API to host and serve FHIR-transformed information
+          through standardized, programmatic interfaces. By harmonizing both metadata and the relationships between
+          biomedical entities, FHIR-Aggregator provides a foundation for cross-study cohort discovery, multimodal data
+          integration, and hypothesis-driven research, enabling researchers to incorporate harmonized data into their own
+          analytical workflows and develop novel computational approaches.
         </Text>
         <Group mt={28} gap="sm" className="hero-actions">
           <Button size="lg" radius="md" rightSection={<IconArrowRight size={18} />} component="a"
