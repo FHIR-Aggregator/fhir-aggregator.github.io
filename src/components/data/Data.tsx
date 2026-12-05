@@ -151,7 +151,7 @@ export default function Data() {
   const nSources = useMemo(() => SOURCES.filter((s) => s !== 'Aggregator vocabulary').length, []);
   return (
     <Container size="lg" className="page">
-      <Title order={1}>Data</Title>
+      <Title order={1}>Data Inventory</Title>
       <Text mt="sm" maw={760}>
         Resources on the server by source and type. Counts are exact: every resource was retrieved and counted
         once.

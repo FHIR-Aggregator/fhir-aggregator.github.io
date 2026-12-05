@@ -167,7 +167,7 @@ export default function Schema() {
 
   return (
     <Container size="lg" className="page">
-      <Title order={1}>Schema</Title>
+      <Title order={1}>Data Model</Title>
       <Text mt="sm" maw={780}>Resource types and the references that link them, as observed in the data. Select a type to list its links.</Text>
 
       <div className="schema-canvas">
