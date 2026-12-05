@@ -105,11 +105,11 @@ function SourceTypeMatrix() {
         })}
       </svg>
       <Group gap={6} mt={6} className="viz-legend" aria-hidden>
-        <Text size="xs" c="dimmed">fewer</Text>
+        <Text size="xs" c="dimmed">1</Text>
         {SEQ.map((c, k) => (
           <span key={c} title={`10^${k}–10^${k + 1}`} style={{ background: c }} className="viz-swatch" />
         ))}
-        <Text size="xs" c="dimmed">more (each step ×10)</Text>
+        <Text size="xs" c="dimmed">10⁶ resources; each step ×10</Text>
       </Group>
       <Tooltip tip={tip} />
     </div>
@@ -153,31 +153,30 @@ export default function Data() {
     <Container size="lg" className="page">
       <Title order={1}>Data</Title>
       <Text mt="sm" maw={760}>
-        The FHIR-Aggregator converts records from the Genomic Data Commons (GDC), the Cancer Data Aggregator (CDA),
-        the Human Tumor Atlas Network (HTAN), GTEx, ICGC, 1000 Genomes and Cellosaurus into FHIR resources and serves
-        them from one endpoint.
+        Resources on the server by source and type. Counts are exact: every resource was retrieved and counted
+        once.
       </Text>
 
       <SimpleGrid cols={{ base: 2, sm: 4 }} mt="lg" spacing="md">
         <Stat value={fmt(siteData.total)} label="FHIR resources" />
         <Stat value={`${nSources}`} label="sources" />
         <Stat value={fmt(BY_TYPE.ResearchStudy)} label="research studies" />
-        <Stat value={fmt(BY_TYPE.Patient)} label="Patient resources" note="counted per source" />
+        <Stat value={fmt(BY_TYPE.Patient)} label="Patient resources" note="a participant may appear in several sources" />
       </SimpleGrid>
 
       <Title order={3} mt={40}>Resources per source</Title>
       <SourceBars />
 
       <Group justify="space-between" mt={40} align="flex-end">
-        <Title order={3}>What each source contributes</Title>
+        <Title order={3}>Resources by type and source</Title>
         <SegmentedControl size="xs" value={view} onChange={setView}
                           data={[{ label: 'Chart', value: 'chart' }, { label: 'Table', value: 'table' }]} />
       </Group>
-      <Text size="sm" c="dimmed" mt={4}>Resources by type and source. Select a cell for the exact count.<span className="only-phone"> Scroll horizontally for all sources.</span></Text>
+      <Text size="sm" c="dimmed" mt={4}>Shading is logarithmic; select a cell for the exact count.<span className="only-phone"> Scroll horizontally for all sources.</span></Text>
       {view === 'chart' ? <SourceTypeMatrix /> : <CountsTable />}
 
       <Text size="xs" c="dimmed" mt="lg">
-        Exact counts, obtained by retrieving every resource from the server. Data last loaded {new Date(`${siteData.lastLoaded}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}.
+        Data last loaded {new Date(`${siteData.lastLoaded}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}.
       </Text>
     </Container>
   );

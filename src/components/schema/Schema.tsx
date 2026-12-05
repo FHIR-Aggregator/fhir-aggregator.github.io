@@ -12,7 +12,7 @@ const LANES: { name: string; color: string; types: string[] }[] = [
   { name: 'Study', color: '#257de0', types: ['ResearchStudy', 'ResearchSubject', 'Group'] },
   { name: 'Participant', color: '#f47230', types: ['Patient', 'Condition', 'BodyStructure'] },
   { name: 'Biospecimen', color: '#00b894', types: ['Specimen', 'Practitioner', 'Organization'] },
-  { name: 'Data and files', color: '#f2a600', types: ['ServiceRequest', 'DocumentReference', 'ImagingStudy', 'Observation'] },
+  { name: 'Data', color: '#f2a600', types: ['ServiceRequest', 'DocumentReference', 'ImagingStudy', 'Observation'] },
   { name: 'Treatment', color: '#ee7fac', types: ['MedicationAdministration', 'Medication'] },
 ].map((l) => ({ ...l, types: l.types.filter((t) => BY_TYPE[t]) }));
 const LANE_OF: Record<string, (typeof LANES)[number]> = Object.fromEntries(LANES.flatMap((l) => l.types.map((t) => [t, l])));
@@ -168,7 +168,7 @@ export default function Schema() {
   return (
     <Container size="lg" className="page">
       <Title order={1}>Schema</Title>
-      <Text mt="sm" maw={780}>Resource types and the references between them, derived from the resources on the server. Select a resource type to list its references.</Text>
+      <Text mt="sm" maw={780}>Resource types and the references that link them, as observed in the data. Select a type to list its links.</Text>
 
       <div className="schema-canvas">
         <div className="schema-wide"><SchemaMap geo={GEO_WIDE} {...mapProps} /></div>
@@ -176,12 +176,12 @@ export default function Schema() {
       </div>
       <Group mt={8} justify="flex-end">
         <Switch size="xs" checked={showPartOf} onChange={(e) => setShowPartOf(e.currentTarget.checked)}
-                label="Show links to study" />
+                label="Show study links" />
       </Group>
 
       <Paper withBorder radius="md" p="md" mt="md" className="schema-panel">
         {!active ? (
-          <Text size="sm" c="dimmed">Select a resource type in the map.</Text>
+          <Text size="sm" c="dimmed">Select a type in the map.</Text>
         ) : (
           <>
             <Group gap={8} wrap="nowrap">
@@ -202,7 +202,7 @@ export default function Schema() {
               </div>
             </div>
             {(self.get(active) || []).length > 0 && (
-              <Text size="xs" c="dimmed" mt="sm">Also links to itself: {(self.get(active) || []).join(', ')}</Text>
+              <Text size="xs" c="dimmed" mt="sm">Self-references: {(self.get(active) || []).join(', ')}</Text>
             )}
           </>
         )}
