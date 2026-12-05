@@ -1,10 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {
-  ReactFlow, Background, Handle, Position, MarkerType, type Node, type Edge, type NodeProps,
-} from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
-import { Container, Grid, Group, Paper, Stack, Switch, Text, Title, UnstyledButton } from '@mantine/core';
-import { useMediaQuery } from '@mantine/hooks';
+import { Container, Group, Paper, Stack, Switch, Text, Title, UnstyledButton } from '@mantine/core';
 import siteData from '@/data/site-data.json';
 
 type Link = { source: string; element: string; target: string; resources: number };
@@ -23,68 +18,41 @@ const LANES: { name: string; color: string; types: string[] }[] = [
 const LANE_OF: Record<string, (typeof LANES)[number]> = Object.fromEntries(LANES.flatMap((l) => l.types.map((t) => [t, l])));
 
 const fmt = (n: number) => n.toLocaleString('en-US');
-const INK_EDGE = '#b9b8b2', INK_ACTIVE = '#3b3a37', INK_PARTOF = '#d6d5cf';
 
-// geometry
-const NW = 188;
-type Geo = { pos: Record<string, { x: number; y: number }>; lanes: { name: string; color: string; x: number; y: number; w: number; h: number }[] };
+// ---- geometry: fixed coordinates in one SVG, so nothing is measured or moves after render
+const NW = 188, NH = 52;
+type Box = { x: number; y: number };
+type Geo = {
+  w: number; h: number; vertical: boolean; pos: Record<string, Box>;
+  lanes: { name: string; color: string; x: number; y: number; w: number; h: number }[];
+};
 
 function layout(vertical: boolean): Geo {
-  const pos: Geo['pos'] = {};
+  const pos: Record<string, Box> = {};
   const lanes: Geo['lanes'] = [];
   if (!vertical) {
-    const LW = 252, HEAD = 46, GAP = 92, maxN = Math.max(...LANES.map((l) => l.types.length));
-    const h = HEAD + maxN * GAP + 8;
+    const LW = 252, LANE_W = 224, HEAD = 44, GAP = 88, maxN = Math.max(...LANES.map((l) => l.types.length));
+    const h = HEAD + maxN * GAP + 4;
     LANES.forEach((l, i) => {
       const x = i * LW;
-      lanes.push({ name: l.name, color: l.color, x, y: 0, w: LW - 28, h });
-      l.types.forEach((t, k) => (pos[t] = { x: x + (LW - 28 - NW) / 2, y: HEAD + k * GAP + 10 }));
+      lanes.push({ name: l.name, color: l.color, x, y: 0, w: LANE_W, h });
+      l.types.forEach((t, k) => (pos[t] = { x: x + (LANE_W - NW) / 2, y: HEAD + k * GAP }));
     });
-  } else {
-    // phones: each lane is a band, two nodes per row
-    const W = 2 * NW + 44, HEAD = 34, GAP = 74;
-    let y = 0;
-    LANES.forEach((l) => {
-      const rows = Math.ceil(l.types.length / 2);
-      const h = HEAD + rows * GAP;
-      lanes.push({ name: l.name, color: l.color, x: 0, y, w: W, h: h - 12 });
-      l.types.forEach((t, k) => (pos[t] = { x: 14 + (k % 2) * (NW + 16), y: y + HEAD + Math.floor(k / 2) * GAP }));
-      y += h;
-    });
+    return { w: (LANES.length - 1) * LW + LANE_W, h, vertical, pos, lanes };
   }
-  return { pos, lanes };
+  const W = 2 * NW + 40, HEAD = 34, GAP = 66, BAND_GAP = 12;
+  let y = 0;
+  LANES.forEach((l) => {
+    const rows = Math.ceil(l.types.length / 2);
+    const h = HEAD + rows * GAP - 6;
+    lanes.push({ name: l.name, color: l.color, x: 0, y, w: W, h });
+    l.types.forEach((t, k) => (pos[t] = { x: 12 + (k % 2) * (NW + 16), y: y + HEAD + Math.floor(k / 2) * GAP }));
+    y += h + BAND_GAP;
+  });
+  return { w: W, h: y - BAND_GAP, vertical, pos, lanes };
 }
-
-type TypeData = { type: string; count: number; color: string; selfLinks: string[]; state: 'normal' | 'active' | 'near' | 'dim' };
-
-function TypeNode({ data }: NodeProps<Node<TypeData>>) {
-  const sides: [Position, string][] = [[Position.Left, 'l'], [Position.Right, 'r'], [Position.Top, 't'], [Position.Bottom, 'b']];
-  return (
-    <div className={`schema-node schema-node-${data.state}`} style={{ borderLeftColor: data.color }}>
-      {sides.map(([p, id]) => (
-        <React.Fragment key={id}>
-          <Handle type="source" position={p} id={`s${id}`} className="schema-handle" isConnectable={false} />
-          <Handle type="target" position={p} id={`t${id}`} className="schema-handle" isConnectable={false} />
-        </React.Fragment>
-      ))}
-      <div className="schema-node-name">{data.type}</div>
-      <div className="schema-node-count">
-        {fmt(data.count)}
-        {data.selfLinks.length > 0 && <span className="schema-self"> · ↻ {data.selfLinks.join(', ')}</span>}
-      </div>
-    </div>
-  );
-}
-
-function LaneNode({ data }: NodeProps<Node<{ name: string; color: string; w: number; h: number }>>) {
-  return (
-    <div className="schema-lane" style={{ width: data.w, height: data.h }}>
-      <span className="schema-lane-dot" style={{ background: data.color }} />
-      {data.name}
-    </div>
-  );
-}
-const nodeTypes = { type: TypeNode, lane: LaneNode };
+const GEO_WIDE = layout(false);
+const GEO_TALL = layout(true);
 
 type Pair = { source: string; target: string; elements: [string, number][]; partOf: boolean };
 
@@ -104,139 +72,141 @@ function collect(showPartOf: boolean) {
     p.partOf = p.partOf && l.element === 'part-of-study';
     pairs.set(key, p);
   }
-  return { pairs: [...pairs.values()], self };
+  const list = [...pairs.values()];
+  // a type with no links in the current view (Medication, unless study links are shown) is left out
+  const shown = new Set(list.flatMap((p) => [p.source, p.target]));
+  return { pairs: list, self, shown };
 }
 
-// which sides an edge leaves and enters by. Across lanes: facing sides. Within a lane: neighbours connect
-// top/bottom; anything further apart loops around the right-hand side so it never runs behind other cards.
-function route(a: { x: number; y: number }, b: { x: number; y: number }, vertical: boolean) {
+// path from the referencing box to the referenced box
+function edgePath(a: Box, b: Box, vertical: boolean) {
   const dx = b.x - a.x, dy = b.y - a.y;
-  if (!vertical) {
-    if (Math.abs(dx) > 60) return dx < 0 ? ['sl', 'tr'] : ['sr', 'tl'];
-    if (Math.abs(dy) <= 100) return dy < 0 ? ['st', 'tb'] : ['sb', 'tt'];
-    return ['sr', 'tr'];
+  const sideways = vertical ? Math.abs(dy) < 30 : Math.abs(dx) > 60;
+  if (sideways) {
+    const [sx, tx] = dx < 0 ? [a.x, b.x + NW] : [a.x + NW, b.x];
+    const sy = a.y + NH / 2, ty = b.y + NH / 2;
+    const c = Math.max(36, Math.abs(tx - sx) * 0.45) * Math.sign(tx - sx);
+    return `M${sx},${sy} C${sx + c},${sy} ${tx - c},${ty} ${tx},${ty}`;
   }
-  if (Math.abs(dy) < 30) return dx < 0 ? ['sl', 'tr'] : ['sr', 'tl'];
-  return dy < 0 ? ['st', 'tb'] : ['sb', 'tt'];
+  if (!vertical && Math.abs(dy) > 100) {
+    // same lane, not neighbours: loop around the right-hand side
+    const sx = a.x + NW, tx = b.x + NW, sy = a.y + NH / 2, ty = b.y + NH / 2, c = 34 + Math.abs(dy) * 0.08;
+    return `M${sx},${sy} C${sx + c},${sy} ${tx + c},${ty} ${tx},${ty}`;
+  }
+  const up = dy < 0;
+  const sx = a.x + NW / 2, tx = b.x + NW / 2, sy = up ? a.y : a.y + NH, ty = up ? b.y + NH : b.y;
+  const c = Math.max(24, Math.abs(ty - sy) * 0.45) * (up ? -1 : 1);
+  return `M${sx},${sy} C${sx},${sy + c} ${tx},${ty - c} ${tx},${ty}`;
+}
+
+type MapProps = {
+  geo: Geo; pairs: Pair[]; self: Map<string, string[]>; shown: Set<string>; active: string | null; onPick: (t: string) => void;
+};
+
+function SchemaMap({ geo, pairs, self, shown, active, onPick }: MapProps) {
+  const ids = geo.vertical ? ['schema-arrow-t', 'schema-arrow-on-t'] : ['schema-arrow-w', 'schema-arrow-on-w'];
+  const on = (p: Pair) => !!active && (p.source === active || p.target === active);
+  const near = new Set<string>();
+  pairs.forEach((p) => {
+    if (on(p)) { near.add(p.source); near.add(p.target); }
+  });
+  const edge = (p: Pair) => (
+    <path key={`${p.source}>${p.target}`} d={edgePath(geo.pos[p.source], geo.pos[p.target], geo.vertical)}
+          className={`schema-edge${on(p) ? ' is-on' : active ? ' is-off' : ''}${p.partOf ? ' is-partof' : ''}`}
+          markerEnd={`url(#${on(p) ? ids[1] : ids[0]})`} />
+  );
+  return (
+    <svg viewBox={`-6 -6 ${geo.w + 12} ${geo.h + 12}`} className="schema-svg" role="img" aria-label="Schema map">
+      <defs>
+        {[[ids[0], '#b9b8b2'], [ids[1], '#3b3a37']].map(([id, c]) => (
+          <marker key={id} id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                  orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill={c} />
+          </marker>
+        ))}
+      </defs>
+      {geo.lanes.map((l) => (
+        <g key={l.name}>
+          <rect x={l.x} y={l.y} width={l.w} height={l.h} rx={12} className="schema-lane-bg" />
+          <rect x={l.x + 14} y={l.y + 13} width={9} height={9} rx={2} fill={l.color} />
+          <text x={l.x + 30} y={l.y + 21.5} className="schema-lane-label">{l.name.toUpperCase()}</text>
+        </g>
+      ))}
+      {pairs.filter((p) => !on(p)).map(edge)}
+      {Object.entries(geo.pos).filter(([t]) => shown.has(t)).map(([t, b]) => {
+        const state = !active ? '' : t === active ? ' is-active' : near.has(t) ? ' is-near' : ' is-dim';
+        const loops = self.get(t) || [];
+        return (
+          <g key={t} transform={`translate(${b.x},${b.y})`} className={`schema-box${state}`} role="button" tabIndex={0}
+             aria-label={`${t}, ${fmt(BY_TYPE[t])} resources`} onClick={() => onPick(t)}
+             onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onPick(t)}>
+            <rect width={NW} height={NH} rx={8} className="schema-box-bg" />
+            <rect width={5} height={NH} rx={2} fill={LANE_OF[t].color} />
+            <text x={14} y={21} className="schema-box-name">{t}</text>
+            <text x={14} y={39} className="schema-box-count">
+              {fmt(BY_TYPE[t])}
+              {loops.length > 0 && <tspan className="schema-box-self"> · ↻ {loops.join(', ')}</tspan>}
+            </text>
+          </g>
+        );
+      })}
+      {pairs.filter(on).map(edge)}
+    </svg>
+  );
 }
 
 export default function Schema() {
-  const vertical = useMediaQuery('(max-width: 760px)') ?? false;
   const [showPartOf, setShowPartOf] = useState(false);
-  const [picked, setPicked] = useState<string | null>('Specimen');
-  const active = picked;
-
-  const geo = useMemo(() => layout(vertical), [vertical]);
-  const { pairs, self } = useMemo(() => collect(showPartOf), [showPartOf]);
-
-  const near = useMemo(() => {
-    const s = new Set<string>();
-    if (active) pairs.forEach((p) => {
-      if (p.source === active) s.add(p.target);
-      if (p.target === active) s.add(p.source);
-    });
-    return s;
-  }, [active, pairs]);
-
-  const nodes: Node[] = useMemo(() => [
-    ...geo.lanes.map((l) => ({
-      id: `lane-${l.name}`, type: 'lane', position: { x: l.x, y: l.y }, draggable: false, selectable: false,
-      focusable: false, zIndex: -1, data: { name: l.name, color: l.color, w: l.w, h: l.h },
-    })),
-    ...Object.keys(geo.pos).map((t) => ({
-      id: t, type: 'type', position: geo.pos[t], draggable: false,
-      data: {
-        type: t, count: BY_TYPE[t], color: LANE_OF[t].color, selfLinks: self.get(t) || [],
-        state: !active ? 'normal' : t === active ? 'active' : near.has(t) ? 'near' : 'dim',
-      } as TypeData,
-    })),
-  ], [geo, self, active, near]);
-
-  const edges: Edge[] = useMemo(() => pairs.map((p) => {
-    const on = !!active && (p.source === active || p.target === active);
-    const [sh, th] = route(geo.pos[p.source], geo.pos[p.target], vertical);
-    const stroke = on ? INK_ACTIVE : p.partOf ? INK_PARTOF : INK_EDGE;
-    return {
-      id: `${p.source}>${p.target}`, source: p.source, target: p.target, sourceHandle: sh, targetHandle: th,
-      type: 'default', pathOptions: { curvature: sh === 'sr' && th === 'tr' ? 0.5 : 0.3 },
-      zIndex: on ? 5 : 0,
-      markerEnd: { type: MarkerType.ArrowClosed, color: stroke, width: 13, height: 13 },
-      style: {
-        stroke, strokeWidth: on ? 2 : 1.25, opacity: active && !on ? 0.12 : 1,
-        strokeDasharray: p.partOf ? '4 4' : undefined,
-      },
-      focusable: false,
-    } as Edge;
-  }), [pairs, active, geo, vertical]);
+  const [picked, setPicked] = useState<string>('Specimen');
+  const { pairs, self, shown } = useMemo(() => collect(showPartOf), [showPartOf]);
+  const active = shown.has(picked) ? picked : null;
 
   const outgoing = active ? pairs.filter((p) => p.source === active) : [];
   const incoming = active ? pairs.filter((p) => p.target === active) : [];
-  const bounds = useMemo(() => ({
-    w: Math.max(...geo.lanes.map((l) => l.x + l.w)),
-    h: Math.max(...geo.lanes.map((l) => l.y + l.h)),
-  }), [geo]);
+  const mapProps = { pairs, self, shown, active, onPick: setPicked };
 
   return (
     <Container size="lg" className="page">
       <Title order={1}>Schema</Title>
-      <Text mt="sm" maw={780}>
-        How resources link to each other, drawn from the data. Tap a type to see its links.
-      </Text>
-      <Grid mt="lg" gutter="md">
-        <Grid.Col span={12}>
-          <div className="schema-canvas" style={{ aspectRatio: `${bounds.w + 40} / ${bounds.h + 40}` }}>
-            <ReactFlow
-              nodes={nodes} edges={edges} nodeTypes={nodeTypes}
-              fitView fitViewOptions={{ padding: 0.03 }} key={vertical ? 'v' : 'h'}
-              onNodeClick={(_, n) => n.type === 'type' && setPicked(n.id)}
-              onPaneClick={() => setPicked(null)}
-              nodesConnectable={false} nodesDraggable={false} elementsSelectable={false}
-              panOnDrag={false} zoomOnScroll={false} zoomOnPinch={false} zoomOnDoubleClick={false}
-              preventScrolling={false} proOptions={{ hideAttribution: true }}
-            >
-              <Background gap={24} color="#f0efea" />
-            </ReactFlow>
-          </div>
-          <Group mt={8} justify="flex-end">
-            <Switch size="xs" checked={showPartOf} onChange={(e) => setShowPartOf(e.currentTarget.checked)}
-                    label="Show links to study" />
-          </Group>
-        </Grid.Col>
+      <Text mt="sm" maw={780}>How resources link to each other, drawn from the data. Tap a type to see its links.</Text>
 
-        <Grid.Col span={12}>
-          <Paper withBorder radius="md" p="md" className="schema-panel">
-            {!active ? (
-              <Text size="sm" c="dimmed">Select a resource type in the map.</Text>
-            ) : (
-              <>
-                <Group gap={8} wrap="nowrap">
-                  <span className="viz-swatch" style={{ background: LANE_OF[active].color }} />
-                  <Text fw={700}>{active}</Text>
-                </Group>
-                <Text size="sm" c="dimmed">{fmt(BY_TYPE[active])} resources · {LANE_OF[active].name}</Text>
-                <div className="schema-panel-cols">
-                  <div>
-                    <RefList title="References"
-                             rows={outgoing.flatMap((p) => p.elements.map(([e, n]) => ({ e, other: p.target, n })))}
-                             onPick={setPicked} />
-                  </div>
-                  <div>
-                    <RefList title="Referenced by"
-                             rows={incoming.flatMap((p) => p.elements.map(([e, n]) => ({ e, other: p.source, n })))}
-                             onPick={setPicked} />
-                  </div>
-                </div>
-                {(self.get(active) || []).length > 0 && (
-                  <Text size="xs" c="dimmed" mt="sm">
-                    Also links to itself: {(self.get(active) || []).join(', ')}
-                  </Text>
-                )}
-              </>
+      <div className="schema-canvas">
+        <div className="schema-wide"><SchemaMap geo={GEO_WIDE} {...mapProps} /></div>
+        <div className="schema-tall"><SchemaMap geo={GEO_TALL} {...mapProps} /></div>
+      </div>
+      <Group mt={8} justify="flex-end">
+        <Switch size="xs" checked={showPartOf} onChange={(e) => setShowPartOf(e.currentTarget.checked)}
+                label="Show links to study" />
+      </Group>
+
+      <Paper withBorder radius="md" p="md" mt="md" className="schema-panel">
+        {!active ? (
+          <Text size="sm" c="dimmed">Tap a resource type in the map.</Text>
+        ) : (
+          <>
+            <Group gap={8} wrap="nowrap">
+              <span className="viz-swatch" style={{ background: LANE_OF[active].color }} />
+              <Text fw={700}>{active}</Text>
+            </Group>
+            <Text size="sm" c="dimmed">{fmt(BY_TYPE[active])} resources · {LANE_OF[active].name}</Text>
+            <div className="schema-panel-cols">
+              <div>
+                <RefList title="References"
+                         rows={outgoing.flatMap((p) => p.elements.map(([e, n]) => ({ e, other: p.target, n })))}
+                         onPick={setPicked} />
+              </div>
+              <div>
+                <RefList title="Referenced by"
+                         rows={incoming.flatMap((p) => p.elements.map(([e, n]) => ({ e, other: p.source, n })))}
+                         onPick={setPicked} />
+              </div>
+            </div>
+            {(self.get(active) || []).length > 0 && (
+              <Text size="xs" c="dimmed" mt="sm">Also links to itself: {(self.get(active) || []).join(', ')}</Text>
             )}
-          </Paper>
-        </Grid.Col>
-      </Grid>
-
+          </>
+        )}
+      </Paper>
     </Container>
   );
 }

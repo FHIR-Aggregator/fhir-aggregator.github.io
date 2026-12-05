@@ -79,7 +79,7 @@ const Hero = () => (
               </Group>
             ))}
           </Stack>
-          <Text size="xs" c="dimmed" mt="lg">Data loaded August 2025</Text>
+          <Text size="xs" c="dimmed" mt="lg">Last data load August 2025</Text>
         </Paper>
       </Grid.Col>
     </Grid>

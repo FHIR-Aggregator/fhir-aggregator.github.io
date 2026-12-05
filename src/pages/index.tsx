@@ -24,7 +24,8 @@ export default function Home() {
   const handleTabChange = (value: string | null) => {
     if (!value) return;
     setActiveTab(value);
-    router.push(`/#${value}`, undefined, { shallow: true });
+    window.scrollTo({ top: 0 });
+    router.replace({ query: value === 'about' ? {} : { tab: value } }, undefined, { shallow: true, scroll: false });
   };
 
   return (

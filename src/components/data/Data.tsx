@@ -177,7 +177,7 @@ export default function Data() {
       {view === 'chart' ? <SourceTypeMatrix /> : <CountsTable />}
 
       <Text size="xs" c="dimmed" mt="lg">
-        Exact counts from the August 2025 data load.
+        Exact counts of the resources on the server, checked against the live store. Last data load August 2025.
       </Text>
     </Container>
   );

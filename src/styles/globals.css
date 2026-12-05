@@ -92,6 +92,7 @@ body {
 /* footer */
 .site-tabs { min-height: 100vh; display: flex; flex-direction: column; }
 .site-tabs > [role='tabpanel'] { flex: 1; display: flex; flex-direction: column; }
+.site-tabs > [role='tabpanel'] > .mantine-Container-root { width: 100%; }
 .site-footer { margin-top: auto; padding: 32px 0; background: rgba(250, 250, 249, 0.85); border-top: 1px solid var(--rule); }
 .site-footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px; }
 .site-footer-groups { display: flex; flex-wrap: wrap; gap: 48px; }
@@ -108,27 +109,29 @@ body {
 .hbar-value { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* schema */
-.schema-canvas { width: 100%; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
-.schema-lane {
-  border-radius: 12px; background: #f7f7f5; padding: 10px 14px;
-  font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2);
-  display: flex; align-items: flex-start; gap: 8px;
+.schema-canvas { margin-top: 20px; padding: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; }
+.schema-svg { display: block; width: 100%; height: auto; }
+.schema-tall { display: none; }
+@media (max-width: 760px) {
+  .schema-wide { display: none; }
+  .schema-tall { display: block; }
+  .schema-canvas { padding: 8px; }
 }
-.schema-lane-dot { width: 10px; height: 10px; border-radius: 3px; margin-top: 2px; flex: none; }
-.schema-node {
-  width: 188px; min-height: 54px; padding: 8px 12px; cursor: pointer;
-  background: var(--surface); border: 1px solid var(--rule); border-left: 5px solid; border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); transition: opacity 0.15s, box-shadow 0.15s;
-}
-.schema-node-active { box-shadow: 0 0 0 2px #191919, 0 4px 14px rgba(0, 0, 0, 0.12); }
-.schema-node-near { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
-.schema-node-dim { opacity: 0.4; }
-.schema-node-name { font-weight: 600; font-size: 13px; color: var(--ink); }
-.schema-node-count { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.schema-self { color: var(--ink-3); }
-.schema-handle { opacity: 0; width: 1px !important; height: 1px !important; min-width: 0 !important; min-height: 0 !important; border: 0 !important; }
-.schema-node:hover { box-shadow: 0 0 0 1px #898781, 0 2px 8px rgba(0, 0, 0, 0.08); }
-
+.schema-lane-bg { fill: #f6f6f4; }
+.schema-lane-label { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; fill: var(--ink-2); }
+.schema-edge { fill: none; stroke: #b9b8b2; stroke-width: 1.25; transition: opacity 0.15s; }
+.schema-edge.is-off { opacity: 0.12; }
+.schema-edge.is-on { stroke: #3b3a37; stroke-width: 2; }
+.schema-edge.is-partof { stroke-dasharray: 4 4; }
+.schema-box { cursor: pointer; outline: none; }
+.schema-box-bg { fill: #ffffff; stroke: var(--rule); stroke-width: 1; transition: stroke 0.15s; }
+.schema-box:hover .schema-box-bg, .schema-box:focus-visible .schema-box-bg { stroke: #898781; }
+.schema-box.is-active .schema-box-bg { stroke: #191919; stroke-width: 2; }
+.schema-box.is-dim { opacity: 0.4; }
+.schema-box { transition: opacity 0.15s; }
+.schema-box-name { font-size: 13px; font-weight: 600; fill: var(--ink); }
+.schema-box-count { font-size: 12px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.schema-box-self { fill: var(--ink-3); }
 .schema-panel-cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
 @media (max-width: 760px) { .schema-panel-cols { grid-template-columns: 1fr; } }
 .schema-ref {
@@ -140,7 +143,6 @@ body {
 .schema-ref-type { font-weight: 600; white-space: nowrap; }
 .schema-ref-el { color: var(--ink-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .schema-ref-n { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
-.react-flow__edge, .react-flow__edges { pointer-events: none; }
 .hero-badge { height: auto !important; white-space: normal; padding-top: 4px; padding-bottom: 4px; }
 .hero-badge .mantine-Badge-label { white-space: normal; overflow: visible; }
 .only-phone { display: none; }

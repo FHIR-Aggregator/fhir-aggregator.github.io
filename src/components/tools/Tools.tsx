@@ -2,20 +2,20 @@ import { Container, Paper, SimpleGrid, Text, Title } from '@mantine/core';
 
 const FEATURES = [
   {
-    title: 'GraphDefinition-driven traversals',
-    text: 'Use R5 GraphDefinition objects to define explicit relationships between resources and automate traversal logic.',
+    title: 'Describe the data you need once',
+    text: 'A GraphDefinition is a short YAML file that lays out a path, such as study → subjects → patients → specimens → files. fq follows it and collects every linked resource, so you don\u2019t chain dozens of FHIR searches by hand.',
   },
   {
-    title: 'Local SQLite storage',
-    text: 'Persist the retrieved FHIR data in a local SQLite database for querying and offline analysis.',
+    title: 'Ready-made graphs',
+    text: 'Graphs for a whole study, survival analysis, conditions and data files ship with fq. Use them as they are or copy and edit one.',
   },
   {
-    title: 'Analyst-friendly dataframes',
-    text: 'Convert stored FHIR resources into pandas dataframes for ease of use in analytical workflows.',
+    title: 'Results stay on your machine',
+    text: 'Everything retrieved is saved in a local SQLite database, so you can query it again offline without hitting the server.',
   },
   {
-    title: 'Reusable graph definitions',
-    text: 'Maintain a library of GraphDefinition YAML files that can be reused across different workflows and projects.',
+    title: 'Straight into pandas',
+    text: 'Flatten the stored resources into dataframes, one row per patient or per specimen, ready for analysis.',
   },
 ];
 
