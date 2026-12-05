@@ -168,7 +168,7 @@ export default function Schema() {
   return (
     <Container size="lg" className="page">
       <Title order={1}>Schema</Title>
-      <Text mt="sm" maw={780}>How resources link to each other, drawn from the data. Tap a type to see its links.</Text>
+      <Text mt="sm" maw={780}>Resource types and the references between them, derived from the resources on the server. Select a resource type to list its references.</Text>
 
       <div className="schema-canvas">
         <div className="schema-wide"><SchemaMap geo={GEO_WIDE} {...mapProps} /></div>
@@ -181,7 +181,7 @@ export default function Schema() {
 
       <Paper withBorder radius="md" p="md" mt="md" className="schema-panel">
         {!active ? (
-          <Text size="sm" c="dimmed">Tap a resource type in the map.</Text>
+          <Text size="sm" c="dimmed">Select a resource type in the map.</Text>
         ) : (
           <>
             <Group gap={8} wrap="nowrap">

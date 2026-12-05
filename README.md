@@ -36,17 +36,21 @@ This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-appl
 
 ## Updating the counts
 
-The Data and Schema pages read `src/data/site-data.json`. It is a static file, not a live query: the server's
-search totals are estimates, so the counts are taken from the release files instead. Regenerate it after each
-data load and commit the result:
+The Data and Schema pages read `src/data/site-data.json`, a static file. It is not a live query: the server's
+search totals are estimates, so counts are made by retrieving every resource and counting each id once.
+
+The **Update counts** workflow (`.github/workflows/update-counts.yml`) does this on 1 January and 1 July, and
+can be started by hand from the Actions tab. It runs `scripts/count_live.py` against the live server and opens a
+pull request when the numbers change. If the server cannot be read completely, nothing is changed and the run
+still succeeds. To run it locally:
 
 ```bash
-python3 scripts/build_site_data.py /path/to/release-files --exclude scripts/not_in_store.tsv
+python3 scripts/count_live.py            # writes src/data/site-data.json only if the counts changed
+python3 scripts/count_live.py --dry-run  # prints the result instead
 ```
 
-`/path/to/release-files` holds the `FHIRIZED-<SOURCE>/META/*.ndjson` files that were imported (and `PATCHES/META`
-if present). `scripts/not_in_store.tsv` lists resources that are in those files but were not imported; update it
-when that changes. Also update the load date shown on the About and Data pages.
+`scripts/build_site_data.py` builds the same file from the release files instead of the server
+(`--exclude scripts/not_in_store.tsv` lists resources in those files that were never imported).
 
 ## Learn More
 

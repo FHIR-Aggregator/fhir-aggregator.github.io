@@ -79,7 +79,7 @@ const Hero = () => (
               </Group>
             ))}
           </Stack>
-          <Text size="xs" c="dimmed" mt="lg">Last data load August 2025</Text>
+          <Text size="xs" c="dimmed" mt="lg">Data last loaded {new Date(`${siteData.lastLoaded}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</Text>
         </Paper>
       </Grid.Col>
     </Grid>

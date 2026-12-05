@@ -173,11 +173,11 @@ export default function Data() {
         <SegmentedControl size="xs" value={view} onChange={setView}
                           data={[{ label: 'Chart', value: 'chart' }, { label: 'Table', value: 'table' }]} />
       </Group>
-      <Text size="sm" c="dimmed" mt={4}>Tap a cell for the exact count.<span className="only-phone"> Swipe for more sources.</span></Text>
+      <Text size="sm" c="dimmed" mt={4}>Resources by type and source. Select a cell for the exact count.<span className="only-phone"> Scroll horizontally for all sources.</span></Text>
       {view === 'chart' ? <SourceTypeMatrix /> : <CountsTable />}
 
       <Text size="xs" c="dimmed" mt="lg">
-        Exact counts of the resources on the server, checked against the live store. Last data load August 2025.
+        Exact counts, obtained by retrieving every resource from the server. Data last loaded {new Date(`${siteData.lastLoaded}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}.
       </Text>
     </Container>
   );

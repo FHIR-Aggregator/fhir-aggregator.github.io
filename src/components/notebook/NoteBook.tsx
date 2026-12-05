@@ -22,7 +22,7 @@ const notebooks = [
 
 const NoteBook = () => (
   <Container size="lg" pt={40} pb={56}>
-    <Title order={3}>Interactive Jupyter notebooks</Title>
+    <Title order={3}>Example notebooks</Title>
     <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" mt="md">
       {notebooks.map((nb, i) => (
         <Paper key={nb.url} withBorder radius="md" p="lg" className="nb-card">

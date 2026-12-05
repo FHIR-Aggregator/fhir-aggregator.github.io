@@ -2,31 +2,32 @@ import { Container, Paper, SimpleGrid, Text, Title } from '@mantine/core';
 
 const FEATURES = [
   {
-    title: 'Describe the data you need once',
-    text: 'A GraphDefinition is a short YAML file that lays out a path, such as study → subjects → patients → specimens → files. fq follows it and collects every linked resource, so you don\u2019t chain dozens of FHIR searches by hand.',
+    title: 'Declarative graph traversal',
+    text: 'Queries are specified as FHIR GraphDefinition resources that name the resource types to retrieve and the references connecting them, for example from a research study to its participants, their specimens and the associated data files. The client resolves each reference in turn and returns the complete set of connected resources, replacing a sequence of manually composed FHIR searches.',
   },
   {
-    title: 'Ready-made graphs',
-    text: 'Graphs for a whole study, survival analysis, conditions and data files ship with fq. Use them as they are or copy and edit one.',
+    title: 'Reusable traversal library',
+    text: 'GraphDefinitions for common tasks, including whole-study retrieval, survival analysis, condition-based cohorts and data-file discovery, are distributed with the client and can be adapted to new questions.',
   },
   {
-    title: 'Results stay on your machine',
-    text: 'Everything retrieved is saved in a local SQLite database, so you can query it again offline without hitting the server.',
+    title: 'Local persistence',
+    text: 'Retrieved resources are stored in a local SQLite database, so analyses can be repeated offline without querying the server again.',
   },
   {
-    title: 'Straight into pandas',
-    text: 'Flatten the stored resources into dataframes, one row per patient or per specimen, ready for analysis.',
+    title: 'Tabular export',
+    text: 'Stored resources can be flattened into pandas data frames with one row per patient or per specimen.',
   },
 ];
 
 const Tools = () => (
   <Container size="lg" className="page page-top">
-    <Title order={1}>NCPI FHIR-Aggregator Query</Title>
+    <Title order={1}>FHIR-Aggregator client</Title>
     <Text mt="sm" maw={760}>
-      fq is a command-line tool for researchers who work in Python. It pulls linked FHIR resources from the
-      FHIR-Aggregator into a local database and turns them into dataframes for analysis.
+      The FHIR-Aggregator client is an open-source Python package and command-line interface (<code>fq</code>) for
+      retrieving cohorts from the FHIR-Aggregator. It executes graph traversals defined as FHIR GraphDefinition
+      resources, stores the results locally and exports them as data frames. It assumes working knowledge of Python.
     </Text>
-    <Title order={3} mt={32}>Key technical features</Title>
+    <Title order={3} mt={32}>Capabilities</Title>
     <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" mt="md">
       {FEATURES.map((f) => (
         <Paper key={f.title} withBorder radius="md" p="lg">
