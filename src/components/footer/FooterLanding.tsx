@@ -1,5 +1,4 @@
 import { Container, Group, Text } from '@mantine/core';
-import { PiGraphDuotone } from "react-icons/pi";
 
 const data = [
   {
@@ -47,7 +46,7 @@ export function FooterLanding() {
     <footer className="site-footer">
       <Container size="lg" className="site-footer-inner">
         <Group gap="sm" wrap="nowrap">
-          <PiGraphDuotone size={32} />
+          <img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/logo.svg`} alt="" width={32} height={32} />
           <Text fw={700} size="lg">NCPI FHIR-Aggregator</Text>
         </Group>
         <div className="site-footer-groups">{groups}</div>

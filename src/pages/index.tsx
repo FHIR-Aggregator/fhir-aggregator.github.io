@@ -34,7 +34,7 @@ export default function Home() {
         <div className="site-header-inner">
           <div className="site-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/fhir_aggregator.svg`} alt="" />
+            <img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/logo.svg`} alt="" />
             NCPI FHIR-Aggregator
           </div>
           <Tabs.List>
